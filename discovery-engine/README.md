@@ -10,6 +10,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 # optional .env settings:
 #   REPORT_MODEL=...                   model for the report step (default gemini-3.8-flash)
 #   LLM_MODEL=...                      model for every step
+#   YOUTUBE=...                        YouTube Data API key; without it the YouTube source is skipped
 #   LLM_PROVIDER=openrouter            use OpenRouter instead (key in OPENROUTER)
 .venv/bin/python engine.py selftest
 ```
@@ -26,6 +27,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Try `tag 30` first and read the tags before the full backfill.
 
+## Scope
+
+InstaHelp (quick-service housekeeping) and Urban Company's own products (Native water purifiers, smart locks) are out of scope. They are still tagged so they can be recognised, then left out of the report and dashboard (`OUT_OF_SCOPE` in `engine.py`).
+
 ## Sources
 
 | Source | How | Notes |
@@ -33,6 +38,7 @@ Try `tag 30` first and read the tags before the full backfill.
 | Play Store | `google-play-scraper`, India, newest first | Up to 2,000 per run; stops at already-stored reviews |
 | App Store | Apple's public RSS feed | The feed only serves the latest 500 |
 | ConsumerComplaints.in | Brand listing pages, 1.5 s between requests | Includes partner (service-provider) complaints; the tagger marks them and the report leaves them out |
+| YouTube | Official YouTube Data API (key in `.env` as `YOUTUBE`); comments on the top 15 videos for each phrase in `YT_QUERIES` | About 1,000–1,500 of the 10,000 free daily quota units per run. Top-level comments only, newest first, stops at already-stored comments. Author names are not stored and @handles are masked. Comments that only react to a video are tagged `onlooker` and left out of the report |
 | Trustpilot, Reddit | **Manual only**: save CSVs to `data/manual/` | Trustpilot's robots.txt disallows all bots. Reddit is limited to a hand-collected sample |
 | Investor relations | PDFs listed in `INVESTOR_DOCS` | Reported separately as "Company's own account", never mixed with what customers said |
 

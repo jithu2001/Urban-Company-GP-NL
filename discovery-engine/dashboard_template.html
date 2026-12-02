@@ -6,96 +6,209 @@
 <title>UC Discovery Dashboard</title>
 <style>
 :root {
-  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
-  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --bar: #257de0; --bar-hover: #1757ac;
+  --page: #eef0f4; --surface: #ffffff; --soft: #f4f5f8; --ink: #17171c; --ink-2: #6b6d78; --line: #e4e6ec;
+  --accent: #7c5cf6; --accent-soft: #ece7ff; --amber: #c48a00; --amber-soft: #fbf1d6; --hatch: #cfd2da;
+  --good: #1e8e4f; --good-soft: #dcf3e5; --shadow: 0 1px 2px rgba(20,20,40,.04), 0 8px 24px rgba(20,20,40,.05);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
-    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --bar: #338ced; --bar-hover: #84b9f3;
+    --page: #0f0f13; --surface: #1a1a20; --soft: #23232b; --ink: #f0f0f4; --ink-2: #a2a3ad; --line: #2e2e37;
+    --accent: #9d85ff; --accent-soft: #2c2547; --amber: #c48a00; --amber-soft: #3a2f12; --hatch: #4a4a55;
+    --good: #5fd08f; --good-soft: #17372a; --shadow: none;
   }
 }
 :root[data-theme="dark"] {
-  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
-  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --bar: #338ced; --bar-hover: #84b9f3;
+  --page: #0f0f13; --surface: #1a1a20; --soft: #23232b; --ink: #f0f0f4; --ink-2: #a2a3ad; --line: #2e2e37;
+  --accent: #9d85ff; --accent-soft: #2c2547; --amber: #c48a00; --amber-soft: #3a2f12; --hatch: #4a4a55;
+  --good: #5fd08f; --good-soft: #17372a; --shadow: none;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { font-size: 22px; margin: 0 0 4px; }
-h2 { font-size: 16px; margin: 0 0 12px; }
-.sub { color: var(--ink-2); margin: 0 0 20px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.tile .n { font-size: 28px; font-weight: 600; }
-.tile .l { color: var(--ink-2); font-size: 12px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 64px; }
+button, select, input { font: inherit; color: inherit; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between; margin-bottom: 16px; }
+.brand { font-size: 24px; font-weight: 600; letter-spacing: -.5px; }
+.brand small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-2); letter-spacing: 0; }
+.tabs { display: flex; gap: 4px; background: var(--surface); border-radius: 999px; padding: 4px; box-shadow: var(--shadow); overflow-x: auto; max-width: 100%; }
+.tabs button { border: 0; background: none; color: var(--ink-2); padding: 8px 18px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: var(--soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border-radius: 999px; padding: 8px 14px; box-shadow: var(--shadow); color: var(--ink-2); font-size: 13px; }
+
+/* cards */
+.card { background: var(--surface); border-radius: 22px; padding: 20px 22px; box-shadow: var(--shadow); min-width: 0; }
+.card h2 { font-size: 16px; font-weight: 600; margin: 0; }
+.card .hint { color: var(--ink-2); font-size: 13px; margin: 2px 0 14px; }
+.grid { display: grid; gap: 16px; margin-bottom: 16px; }
+.g-hero { grid-template-columns: 1.6fr 1fr; }
+.g-3 { grid-template-columns: 1.3fr 1fr 1fr; }
+.g-2 { grid-template-columns: 1.3fr 1fr; }
+@media (max-width: 960px) { .g-hero, .g-3, .g-2 { grid-template-columns: 1fr; } }
+
+.note { background: var(--accent-soft); border-radius: 16px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; }
+.note.warn { background: var(--amber-soft); }
+.note b { font-weight: 600; }
+
+/* filters */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
-.filters select, .filters input, .filters button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px; }
-.filters input { flex: 1 1 200px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
-.bar-row { display: grid; grid-template-columns: minmax(90px, 38%) 1fr 36px; gap: 8px; align-items: center; width: 100%;
-  background: none; border: 0; padding: 3px 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.bar-row:hover .bar, .bar-row:focus-visible .bar { background: var(--bar-hover); }
-.bar-row .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bar-row .track { border-left: 1px solid var(--axis); height: 14px; }
-.bar { height: 14px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
-.bar-row .v { color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 13px; }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
-th { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.filters select, .filters input { background: var(--surface); border: 0; border-radius: 999px; padding: 9px 14px; box-shadow: var(--shadow); outline-offset: 2px; max-width: 100%; }
+.filters input { flex: 1 1 220px; min-width: 0; }
+.filters button { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); color: var(--ink); border: 0; border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+button.chip { cursor: pointer; }
+
+/* takeaways */
+.big { font-size: 44px; font-weight: 500; letter-spacing: -1.5px; line-height: 1.1; }
+.takeaways { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.takeaways li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.takeaways .ic { width: 28px; height: 28px; border-radius: 10px; background: var(--accent-soft); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--accent); }
+.takeaways b { font-weight: 600; }
+.srcs { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; margin-top: 16px; }
+.src { background: var(--soft); border-radius: 16px; padding: 12px; border: 0; text-align: left; cursor: pointer; }
+.src .n { font-size: 22px; font-weight: 500; }
+.src .l { font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
 .muted { color: var(--ink-2); }
-.chip { display: inline-block; border: 1px solid var(--axis); border-radius: 10px; padding: 0 6px; margin: 1px 2px 1px 0; font-size: 12px; }
-.report { max-width: 820px; }
-.report h1 { font-size: 18px; } .report h2 { font-size: 15px; margin-top: 20px; }
-.report li { margin: 2px 0; }
-a { color: var(--bar); }
-.tabs { display: flex; gap: 4px; margin-bottom: 12px; }
-.tabs button { font: inherit; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-2); padding: 6px 10px; cursor: pointer; }
-.tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--bar); }
+.small { font-size: 12px; }
+
+/* horizontal bars */
+.hbar { display: grid; grid-template-columns: minmax(110px, 42%) 1fr 74px; gap: 10px; align-items: center; width: 100%; background: none; border: 0; padding: 5px 0; text-align: left; cursor: pointer; border-radius: 8px; }
+.hbar:hover .fill, .hbar:focus-visible .fill { filter: brightness(1.12); }
+.hbar .lab { line-height: 1.3; overflow-wrap: anywhere; }
+.hbar .track { height: 12px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+.hbar .fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; min-width: 4px; }
+.hbar .fill.unk { background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 6px); }
+.hbar .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+.hbar .v b { color: var(--ink); font-weight: 600; }
+
+/* vertical bars (ratings) */
+.vbars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; height: 220px; margin-top: 8px; }
+.vcol { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; }
+.vcol .track { flex: 1; width: 100%; max-width: 56px; background: var(--soft); border-radius: 16px; display: flex; align-items: flex-end; overflow: hidden; }
+.vcol .fill { width: 100%; background: var(--accent); border-radius: 16px; min-height: 6px; }
+.vcol .fill.unk { background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 6px); }
+.vcol .val { font-size: 12px; font-weight: 600; background: var(--surface); border-radius: 999px; padding: 1px 8px; box-shadow: var(--shadow); font-variant-numeric: tabular-nums; }
+.vcol .x { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+
+/* split bar (book again?) */
+.split { display: flex; gap: 2px; height: 44px; border-radius: 14px; overflow: hidden; margin: 14px 0 12px; }
+.split button { border: 0; padding: 0; cursor: pointer; min-width: 6px; }
+.seg-back { background: var(--accent); } .seg-gone { background: var(--amber); }
+.seg-unsaid { background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, var(--soft) 2px 6px); }
+.legend { display: grid; gap: 6px; }
+.legend button { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; }
+.sw { width: 14px; height: 14px; border-radius: 4px; }
+.legend .n { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+/* lists */
+.rows { display: grid; gap: 6px; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 12px; background: var(--soft); border: 0; text-align: left; width: 100%; }
+.row span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+button.row { cursor: pointer; }
+
+/* questions & reviews */
+.qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+.qnum { display: inline-block; background: var(--accent-soft); color: var(--accent); font-weight: 600; border-radius: 10px; padding: 2px 10px; font-size: 12px; margin-bottom: 8px; }
+.points { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.points li { display: flex; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 12px; padding: 8px 12px; }
+.points li span:last-child { color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+details { margin-top: 10px; overflow-wrap: anywhere; } summary { cursor: pointer; color: var(--accent); }
+.rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.review { background: var(--surface); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.review .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2); }
+.review .stars { color: var(--ink); letter-spacing: 1px; }
+.review p { margin: 0; overflow-wrap: anywhere; }
+.tag-back { background: var(--good-soft); } .tag-gone { background: var(--amber-soft); }
+.report { max-width: 860px; overflow-wrap: anywhere; }
+.report h1 { font-size: 20px; } .report h2 { font-size: 16px; margin-top: 24px; } .report li { margin: 4px 0; }
+a { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Urban Company discovery dashboard</h1>
-  <p class="sub" id="sub"></p>
+  <header class="top">
+    <div class="brand">UC Discovery<small>What Urban Company customers say in public reviews</small></div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
+      <button role="tab" aria-selected="false" data-tab="questions">The 8 questions</button>
+      <button role="tab" aria-selected="false" data-tab="reviews">Read the reviews</button>
+      <button role="tab" aria-selected="false" data-tab="report">Full report</button>
+    </nav>
+    <span class="pill" id="updated"></span>
+  </header>
 
-  <div class="tiles" id="tiles"></div>
+  <div class="note" id="about"></div>
 
   <div class="filters" role="group" aria-label="Filters">
-    <select id="f-source" aria-label="Source"></select>
-    <select id="f-category" aria-label="Category"></select>
-    <select id="f-rebooking" aria-label="Rebooking"></select>
-    <select id="f-acquisition_channel" aria-label="Acquisition channel"></select>
-    <input id="f-q" type="search" placeholder="Search text, needs, alternatives…" aria-label="Search">
-    <button id="reset">Reset</button>
+    <select id="f-source" aria-label="Where the review came from"></select>
+    <select id="f-category" aria-label="Service"></select>
+    <select id="f-back" aria-label="Will they book again?"></select>
+    <input id="f-q" type="search" placeholder="Search reviews, e.g. refund, late, local plumber…" aria-label="Search reviews">
+    <button id="reset">Clear filters</button>
   </div>
-
-  <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
-    <button role="tab" aria-selected="false" data-tab="reviews">Reviews</button>
-    <button role="tab" aria-selected="false" data-tab="report">Latest report</button>
-  </div>
+  <div class="chips" id="active" style="margin:-6px 0 14px"></div>
 
   <section data-panel="overview">
-    <div class="grid">
-      <div class="card"><h2>Service category</h2><div id="c-category"></div></div>
-      <div class="card"><h2>Rebooking status</h2><div id="c-rebooking"></div></div>
-      <div class="card"><h2>Source</h2><div id="c-source"></div></div>
-      <div class="card"><h2>How they found UC</h2><div id="c-acquisition_channel"></div></div>
+    <div class="grid g-hero">
+      <div class="card">
+        <h2>Key takeaways</h2>
+        <p class="hint">Written automatically from the reviews in view. They update when you filter.</p>
+        <ul class="takeaways" id="takeaways"></ul>
+      </div>
+      <div class="card">
+        <h2>Reviews analysed</h2>
+        <p class="hint">Customer reviews in view, by where they were posted</p>
+        <div class="big" id="total"></div>
+        <div class="srcs" id="srcs"></div>
+      </div>
     </div>
-    <div class="card" style="margin-bottom:16px"><h2>Rebooking by category (reviews)</h2><div class="scroll" id="crosstab"></div></div>
-    <div class="grid">
-      <div class="card"><h2>Unmet needs (as customers put them)</h2><div id="l-unmet_needs"></div></div>
-      <div class="card"><h2>Alternatives outside the app</h2><div id="l-alternatives_outside_app"></div></div>
+
+    <div class="grid g-3">
+      <div class="card">
+        <h2>What customers say is missing</h2>
+        <p class="hint" id="needs-hint"></p>
+        <div id="needs"></div>
+      </div>
+      <div class="card">
+        <h2>Star ratings</h2>
+        <p class="hint">People mostly post when something went wrong. Click a bar to read those reviews.</p>
+        <div class="vbars" id="stars"></div>
+      </div>
+      <div class="card">
+        <h2>Will they book again?</h2>
+        <p class="hint">Counted only when reviewers say it in their own words</p>
+        <div class="split" id="split"></div>
+        <div class="legend" id="legend"></div>
+        <p class="small muted" style="margin:12px 0 0">Treat "won't book again" as an upper limit. In a spot-check of 20, about half said it clearly; in the rest it was only implied by an angry review.</p>
+      </div>
+    </div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <h2>Which services people write about</h2>
+        <p class="hint">Click a bar to see only that service</p>
+        <div id="cats"></div>
+      </div>
+      <div class="card">
+        <h2>Where else they go</h2>
+        <p class="hint" id="alt-hint"></p>
+        <div class="rows" id="alts"></div>
+        <h2 style="margin-top:20px">What reviews rarely tell us</h2>
+        <p class="hint">Too few reviews mention these to compare groups (question 7). A survey or interviews would answer it.</p>
+        <div class="rows" id="gaps"></div>
+      </div>
     </div>
   </section>
 
+  <section data-panel="questions" hidden>
+    <div class="note warn" id="q-note" hidden></div>
+    <div class="qgrid" id="questions"></div>
+  </section>
+
   <section data-panel="reviews" hidden>
-    <div class="card"><p class="muted" id="count"></p><div class="scroll"><table>
-      <thead><tr><th>Date</th><th>Source</th><th class="num">★</th><th>Category</th><th>Rebooking</th><th>Review</th><th>Unmet needs</th><th>Alternatives</th></tr></thead>
-      <tbody id="rows"></tbody></table></div></div>
+    <p class="muted" id="count"></p>
+    <div class="rgrid" id="reviews"></div>
   </section>
 
   <section data-panel="report" hidden>
@@ -106,99 +219,131 @@ a { color: var(--bar); }
 <script id="data" type="application/json">__DATA__</script>
 <script>
 const D = JSON.parse(document.getElementById("data").textContent);
-const DIMS = ["source", "category", "rebooking", "acquisition_channel"];
-const pretty = v => (v == null || v === "" ? "not stated" : String(v).replace(/_/g, " "));
 const $ = id => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+const fmt = n => n.toLocaleString("en-IN");
+const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
 
-// filters
-for (const d of DIMS) {
-  const vals = [...new Set(D.reviews.map(r => r[d] || "not_stated"))].sort();
-  $("f-" + d).append(el("option", { value: "", textContent: "All " + pretty(d) }), ...vals.map(v => el("option", { value: v, textContent: pretty(v) })));
-  $("f-" + d).onchange = render;
-}
-$("f-q").oninput = render;
-$("reset").onclick = () => { DIMS.forEach(d => $("f-" + d).value = ""); $("f-q").value = ""; render(); };
+const SRC = { playstore: "Google Play", appstore: "App Store", consumercomplaints: "ConsumerComplaints.in", youtube: "YouTube" };
+const CAT = { cleaning: "Home cleaning", ac_appliance_repair: "AC & appliance repair", plumbing_electrical_carpentry_handyman: "Plumber, electrician, carpenter",
+  salon_women: "Salon for women", salon_men: "Salon for men", spa_massage: "Spa & massage", painting: "Painting", pest_control: "Pest control",
+  other: "Other services", not_stated: "Service not mentioned" };
+const BACK = { back: "Came back / will book again", gone: "Won't book again / switched", unsaid: "Didn't say" };
+const backOf = r => ["rebooked_or_regular", "will_rebook"].includes(r.rebooking) ? "back" : ["will_not_rebook", "switched_away"].includes(r.rebooking) ? "gone" : "unsaid";
+const src = s => SRC[s] || s, cat = c => CAT[c || "not_stated"] || String(c).replace(/_/g, " ");
+
+const F = { source: "", category: "", back: "", theme: "", stars: "", alt: "", q: "" };
+const tally = (rows, f) => { const m = new Map(); for (const r of rows) for (const v of [].concat(f(r))) if (v != null && v !== "") m.set(v, (m.get(v) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
+function options(id, label, pairs) { $(id).append(el("option", { value: "", textContent: label }), ...pairs.map(([v, t]) => el("option", { value: v, textContent: t }))); }
+options("f-source", "All sources", tally(D.reviews, r => r.source).map(([k]) => [k, src(k)]));
+options("f-category", "All services", tally(D.reviews, r => r.category || "not_stated").map(([k]) => [k, cat(k)]));
+options("f-back", "Book again? (any)", Object.entries(BACK));
+for (const k of ["source", "category", "back"]) $("f-" + k).onchange = e => { F[k] = e.target.value; render(); };
+$("f-q").oninput = e => { F.q = e.target.value.trim().toLowerCase(); render(); };
+$("reset").onclick = () => { Object.keys(F).forEach(k => F[k] = ""); ["source", "category", "back", "q"].forEach(k => $("f-" + k).value = ""); render(); };
+const setF = (k, v) => { F[k] = F[k] === v ? "" : v; if ($("f-" + k)) $("f-" + k).value = F[k]; render(); };
 
 function filtered() {
-  const q = $("f-q").value.trim().toLowerCase();
-  return D.reviews.filter(r => DIMS.every(d => !$("f-" + d).value || (r[d] || "not_stated") === $("f-" + d).value)
-    && (!q || [r.text, ...(r.unmet_needs || []), ...(r.alternatives_outside_app || []), r.rebooking_reason, r.need_trigger].join(" ").toLowerCase().includes(q)));
+  return D.reviews.filter(r => (!F.source || r.source === F.source) && (!F.category || (r.category || "not_stated") === F.category)
+    && (!F.back || backOf(r) === F.back) && (!F.theme || r.themes.includes(F.theme)) && (!F.stars || String(r.rating ?? "none") === F.stars)
+    && (!F.alt || (r.alternatives_outside_app || []).some(a => a.toLowerCase() === F.alt))
+    && (!F.q || [r.text, ...(r.unmet_needs || []), ...(r.alternatives_outside_app || []), r.rebooking_reason, r.need_trigger].join(" ").toLowerCase().includes(F.q)));
 }
 
-const count = (rows, key) => {
-  const m = new Map();
-  for (const r of rows) for (const v of [].concat(r[key] ?? "not_stated")) if (v) m.set(v, (m.get(v) || 0) + 1);
-  return [...m].sort((a, b) => b[1] - a[1]);
-};
-
-function bars(target, pairs, dim) {  // pairs: [[value, count]] sorted desc
-  const box = $(target); box.replaceChildren();
-  if (!pairs.length) return box.append(el("p", { className: "muted", textContent: "No reviews match." }));
-  pairs = [...pairs.filter(p => p[0] !== "not_stated"), ...pairs.filter(p => p[0] === "not_stated")];  // unknowns last, grey
-  const max = Math.max(...pairs.map(p => p[1])), total = pairs.reduce((s, p) => s + p[1], 0);
-  for (const [k, n] of pairs) {
-    const label = `${pretty(k)}: ${n} (${Math.round(100 * n / total)}%)`;
-    const row = el("button", { className: "bar-row", title: label + (dim ? " — click to filter" : ""), ariaLabel: label },
-      el("span", { className: "lab", textContent: pretty(k) }),
-      el("span", { className: "track" }, el("div", { className: "bar", style: `width:${100 * n / max}%` + (k === "not_stated" ? ";background:var(--axis)" : "") })),
-      el("span", { className: "v", textContent: n }));
-    if (dim) row.onclick = () => { $("f-" + dim).value = k; render(); };
-    box.append(row);
+function hbars(box, pairs, total, onPick, unknownKey) {
+  box.replaceChildren();
+  if (!pairs.length) return box.append(el("p", { className: "muted", textContent: "No reviews match these filters." }));
+  const max = Math.max(...pairs.map(p => p[1]));
+  for (const [k, n, label] of pairs) {
+    const name = label || k, tip = `${name}: ${fmt(n)} reviews (${pct(n, total)})`;
+    const b = el("button", { className: "hbar", title: tip + " — click to filter", ariaLabel: tip },
+      el("span", { className: "lab", textContent: name }),
+      el("span", { className: "track" }, el("span", { className: "fill" + (k === unknownKey ? " unk" : ""), style: `width:${100 * n / max}%` })),
+      el("span", { className: "v" }, el("b", { textContent: fmt(n) }), " · " + pct(n, total)));
+    b.onclick = () => onPick(k); box.append(b);
   }
-}
-
-function list(target, rows, key) {
-  const pairs = count(rows, key).filter(([k]) => k !== "not_stated").slice(0, 25);
-  const box = $(target); box.replaceChildren();
-  if (!pairs.length) return box.append(el("p", { className: "muted", textContent: "None mentioned in these reviews." }));
-  const t = el("table"); t.append(el("thead", {}, el("tr", {}, el("th", { textContent: "Mention" }), el("th", { className: "num", textContent: "Reviews" }))));
-  const tb = el("tbody");
-  for (const [k, n] of pairs) tb.append(el("tr", {}, el("td", { textContent: k }), el("td", { className: "num", textContent: n })));
-  t.append(tb); box.append(t);
-  box.append(el("p", { className: "muted", textContent: "Free text from tagging: similar needs worded differently are counted separately. The report groups them." }));
-}
-
-function crosstab(rows) {
-  const cats = count(rows, "category").map(p => p[0]), rebs = count(rows, "rebooking").map(p => p[0]);
-  const t = el("table"), hr = el("tr", {}, el("th", { textContent: "Category" }), ...rebs.map(r => el("th", { className: "num", textContent: pretty(r) })));
-  t.append(el("thead", {}, hr));
-  const tb = el("tbody");
-  for (const c of cats) tb.append(el("tr", {}, el("td", { textContent: pretty(c) }),
-    ...rebs.map(rb => el("td", { className: "num", textContent: rows.filter(r => (r.category || "not_stated") === c && (r.rebooking || "not_stated") === rb).length || "" }))));
-  t.append(tb); $("crosstab").replaceChildren(t);
-}
-
-function table(rows) {
-  const shown = rows.slice(0, 300);
-  $("count").textContent = `Showing ${shown.length} of ${rows.length} matching tagged reviews (newest first).`;
-  $("rows").replaceChildren(...shown.map(r => el("tr", {},
-    el("td", { textContent: (r.date || "").slice(0, 10), className: "muted" }),
-    el("td", {}, r.url ? el("a", { href: r.url, target: "_blank", rel: "noopener noreferrer", textContent: pretty(r.source) }) : pretty(r.source)),
-    el("td", { className: "num", textContent: r.rating ?? "" }),
-    el("td", { textContent: pretty(r.category) }),
-    el("td", { textContent: pretty(r.rebooking) }),
-    el("td", { textContent: r.text.length > 400 ? r.text.slice(0, 400) + "…" : r.text }),
-    el("td", {}, ...(r.unmet_needs || []).map(x => el("span", { className: "chip", textContent: x }))),
-    el("td", {}, ...(r.alternatives_outside_app || []).map(x => el("span", { className: "chip", textContent: x }))))));
 }
 
 function render() {
   const rows = filtered();
-  const withNeeds = rows.filter(r => (r.unmet_needs || []).length).length;
-  const returning = rows.filter(r => ["rebooked_or_regular", "will_rebook"].includes(r.rebooking)).length;
-  const lost = rows.filter(r => ["will_not_rebook", "switched_away"].includes(r.rebooking)).length;
-  $("tiles").replaceChildren(...[
-    [rows.length, "tagged reviews in view"],
-    [returning, "say they return / will rebook"],
-    [lost, "say they won't rebook / switched"],
-    [rows.length ? Math.round(100 * withNeeds / rows.length) + "%" : "–", "raise an unmet need"],
-  ].map(([n, l]) => el("div", { className: "card tile" }, el("div", { className: "n", textContent: n }), el("div", { className: "l", textContent: l }))));
-  for (const d of DIMS) bars("c-" + d, count(rows, d), d);
-  crosstab(rows);
-  list("l-unmet_needs", rows, "unmet_needs");
-  list("l-alternatives_outside_app", rows, "alternatives_outside_app");
-  table(rows);
+  const needRows = rows.filter(r => (r.unmet_needs || []).length);
+  const themes = tally(needRows, r => r.themes);
+  const rated = rows.filter(r => r.rating != null);
+  const starCount = s => rated.filter(r => +r.rating === s).length;
+  const cats = tally(rows, r => r.category || "not_stated");
+  const named = cats.filter(([k]) => k !== "not_stated");
+  const backs = { back: 0, gone: 0, unsaid: 0 }; rows.forEach(r => backs[backOf(r)]++);
+  const altRows = rows.filter(r => (r.alternatives_outside_app || []).length);
+  const alts = tally(altRows, r => [...new Set(r.alternatives_outside_app.map(a => a.toLowerCase()))]);
+
+  // active filter chips
+  const act = [["source", src], ["category", cat], ["back", k => BACK[k]], ["theme", k => "Missing: " + k], ["stars", k => k === "none" ? "No star rating" : k + "★"], ["alt", k => "Goes to: " + k], ["q", k => `“${k}”`]]
+    .filter(([k]) => F[k]).map(([k, f]) => el("button", { className: "chip", textContent: f(F[k]) + "  ✕", title: "Remove this filter", onclick: () => { if (k === "q") $("f-q").value = ""; setF(k, F[k]); } }));
+  $("active").replaceChildren(...(act.length ? [el("span", { className: "small muted", textContent: "Showing only:" }), ...act] : []));
+
+  // takeaways (generated from the rows in view, so they stay true after filtering and after each weekly rebuild)
+  const t = [];
+  if (themes.length) t.push(["!", el("span", {}, "The most common complaint is about ", el("b", { textContent: themes[0][0].toLowerCase() }),
+    `: ${fmt(themes[0][1])} of the ${fmt(needRows.length)} reviews that say what was missing (${pct(themes[0][1], needRows.length)}).`
+    + (themes[1] ? ` Next: ${themes[1][0].toLowerCase()} (${pct(themes[1][1], needRows.length)}).` : ""))]);
+  if (rated.length) t.push(["★", el("span", {}, el("b", { textContent: pct(starCount(1), rated.length) }), ` of rated reviews give 1 star and ${pct(starCount(5), rated.length)} give 5 stars. Unhappy customers write more reviews, so read every number as "among reviewers", not "among all customers".`)]);
+  if (named.length) t.push(["◎", el("span", {}, "The service people write about most is ", el("b", { textContent: cat(named[0][0]) }), ` (${fmt(named[0][1])} reviews)`
+    + (named[1] ? `, then ${cat(named[1][0])} (${fmt(named[1][1])}).` : ".") + ` ${pct(rows.length - named.reduce((s, p) => s + p[1], 0), rows.length)} of reviews don't name a service.`)]);
+  if (rows.length) t.push(["↻", el("span", {}, el("b", { textContent: fmt(backs.back) }), ` reviewers say they came back or will book again; ${fmt(backs.gone)} say they won't or have switched (probably fewer: see the note under "Will they book again?"); ${fmt(backs.unsaid)} don't say.`)]);
+  if (rows.length) t.push(["→", el("span", {}, el("b", { textContent: altRows.length ? `Only ${fmt(altRows.length)} reviews` : "No reviews" }),
+    " mention going elsewhere" + (alts.length ? `, most often ${alts.slice(0, 3).map(a => a[0]).join(", ")}.` : ".") + " Public reviews say little about what people do outside the app.")]);
+  $("takeaways").replaceChildren(...(t.length ? t.map(([i, s]) => el("li", {}, el("span", { className: "ic", textContent: i, ariaHidden: "true" }), s)) : [el("li", { className: "muted", textContent: "No reviews match these filters." })]));
+
+  // totals by source
+  $("total").textContent = fmt(rows.length);
+  $("srcs").replaceChildren(...tally(rows, r => r.source).map(([k, n]) => el("button", { className: "src", title: "Show only " + src(k), onclick: () => setF("source", k) },
+    el("div", { className: "n", textContent: fmt(n) }), el("div", { className: "l", textContent: src(k) }))));
+
+  // what's missing
+  $("needs-hint").textContent = `Grouped from the ${fmt(needRows.length)} reviews that say what was missing, by the words they use. Approximate: one review can fall in several groups. Click a bar to read them.`;
+  hbars($("needs"), themes, needRows.length, k => setF("theme", k));
+
+  // stars
+  const cols = [1, 2, 3, 4, 5].map(s => [String(s), starCount(s), s + "★"]).concat([["none", rows.length - rated.length, "No rating"]]);
+  const smax = Math.max(1, ...cols.map(c => c[1]));
+  $("stars").replaceChildren(...cols.map(([k, n, x]) => el("button", { className: "vcol", title: `${x}: ${fmt(n)} reviews — click to filter`, ariaLabel: `${x}: ${n} reviews`, onclick: () => setF("stars", k) },
+    el("span", { className: "val", textContent: fmt(n) }),
+    el("span", { className: "track" }, el("span", { className: "fill" + (k === "none" ? " unk" : ""), style: `height:${100 * n / smax}%` })),
+    el("span", { className: "x", textContent: x }))));
+
+  // will they book again
+  const segs = [["back", "seg-back"], ["gone", "seg-gone"], ["unsaid", "seg-unsaid"]];
+  $("split").replaceChildren(...segs.filter(([k]) => backs[k]).map(([k, c]) => el("button", { className: c, style: `flex:${backs[k]}`, title: `${BACK[k]}: ${fmt(backs[k])} (${pct(backs[k], rows.length)})`, ariaLabel: `${BACK[k]}: ${backs[k]}`, onclick: () => setF("back", k) })));
+  $("legend").replaceChildren(...segs.map(([k, c]) => el("button", { onclick: () => setF("back", k), title: "Click to filter" },
+    el("span", { className: "sw " + c }), el("span", { textContent: BACK[k] }), el("span", { className: "n", textContent: `${fmt(backs[k])} · ${pct(backs[k], rows.length)}` }))));
+
+  // services
+  hbars($("cats"), [...named, ...cats.filter(([k]) => k === "not_stated")].map(([k, n]) => [k, n, cat(k)]), rows.length, k => setF("category", k), "not_stated");
+
+  // alternatives and evidence gaps
+  $("alt-hint").textContent = `Local providers, other apps or people mentioned instead of Urban Company. ${fmt(altRows.length)} of ${fmt(rows.length)} reviews mention any.`;
+  $("alts").replaceChildren(...(alts.length ? alts.slice(0, 8).map(([k, n]) => el("button", { className: "row", title: "Show these reviews", onclick: () => setF("alt", k) }, el("span", { textContent: k }), el("span", { textContent: fmt(n) })))
+    : [el("p", { className: "muted", textContent: "None mentioned in these reviews." })]));
+  const stated = f => rows.filter(f).length;
+  $("gaps").replaceChildren(...[["City", stated(r => r.city)], ["Household (family, flatmates…)", stated(r => r.household_type)],
+    ["How they first found Urban Company", stated(r => r.acquisition_channel && !["not_stated", "other"].includes(r.acquisition_channel))]]
+    .map(([k, n]) => el("div", { className: "row" }, el("span", { textContent: k }), el("span", { textContent: `${fmt(n)} of ${fmt(rows.length)}` }))));
+
+  // review cards
+  const shown = rows.slice(0, 200);
+  $("count").textContent = `Showing ${fmt(shown.length)} of ${fmt(rows.length)} matching reviews, newest first. Use the filters or search to narrow them down.`;
+  $("reviews").replaceChildren(...shown.map(r => {
+    const b = backOf(r);
+    return el("article", { className: "review" },
+      el("div", { className: "meta" },
+        r.rating != null ? el("span", { className: "stars", textContent: "★".repeat(r.rating) + "☆".repeat(5 - r.rating), ariaLabel: r.rating + " stars" }) : null,
+        el("span", { textContent: `${src(r.source)} · ${(r.date || "").slice(0, 10)}` })),
+      el("div", { className: "chips" }, el("span", { className: "chip", textContent: cat(r.category) }),
+        b !== "unsaid" ? el("span", { className: "chip tag-" + b, textContent: BACK[b] }) : null),
+      el("p", { textContent: r.text.length > 420 ? r.text.slice(0, 420) + "…" : r.text }),
+      (r.themes || []).length ? el("div", { className: "small muted", textContent: "Missing: " + r.themes.join(" · ") }) : null,
+      r.url ? el("a", { className: "small", href: r.url, target: "_blank", rel: "noopener noreferrer", textContent: "Open original" }) : null);
+  }));
 }
 
 // minimal, escape-first markdown for the report (headings, lists, paragraphs, bold)
@@ -216,15 +361,40 @@ function md(src) {
   }
   return out + (inList ? "</ul>" : "");
 }
-$("report").innerHTML = D.report ? md(D.report) : "<p class='muted'>No report yet: run <code>engine.py report</code>.</p>";
+
+// the 8 questions: one card per "## Q<n>." section of the latest AI report
+function questions() {
+  const secs = D.report.split(/\n(?=## )/).filter(s => /^## Q\d/.test(s));
+  if (D.report_before_scope) { $("q-note").hidden = false; $("q-note").replaceChildren(el("b", { textContent: "Older report. " }),
+    `These answers come from the AI report of ${D.report_name.replace(".md", "")}, written before InstaHelp and Urban Company's own products were taken out. They still mention them, and their counts differ from the Overview. Running engine.py report refreshes them.`); }
+  if (!secs.length) return $("questions").replaceChildren(el("p", { className: "muted", textContent: "No report yet: run engine.py report." }));
+  $("questions").replaceChildren(...secs.map(s => {
+    const [head, ...body] = s.split("\n"), m = head.match(/^## Q(\d+)\.?\s*(.*)/);
+    const lead = body.find(l => l.trim() && !/^\s*(?:[-*]|\d+\.)\s/.test(l) && !l.startsWith("#")) || "";
+    const points = body.map(l => l.match(/^\s*(?:[-*]|\d+\.)\s+\*\*(.+?)\*\*.*?\(n=(\d+)/)).filter(Boolean);
+    const full = el("div"); full.innerHTML = md(body.join("\n"));
+    return el("article", { className: "card" }, el("span", { className: "qnum", textContent: "Question " + m[1] }), el("h2", { textContent: m[2] }),
+      el("p", { className: "muted", textContent: lead.replace(/\*\*/g, "") }),
+      points.length ? el("ul", { className: "points" }, ...points.map(p => el("li", {}, el("span", { textContent: p[1].replace(/:$/, "") }), el("span", { textContent: p[2] + " reviews" })))) : null,
+      el("details", {}, el("summary", { textContent: "Read the full answer with quotes" }), full));
+  }));
+}
+
+$("report").innerHTML = D.report ? (D.report_before_scope ? "<p class='muted'><strong>Older report:</strong> written before InstaHelp and Urban Company's own products were taken out.</p>" : "") + md(D.report)
+  : "<p class='muted'>No report yet: run <code>engine.py report</code>.</p>";
+questions();
 
 document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
 });
 
-const totals = Object.entries(D.collected).map(([s, n]) => `${pretty(s)} ${n}`).join(" · ");
-$("sub").textContent = `Updated ${D.generated} · ${D.reviews.length} of ${Object.values(D.collected).reduce((a, b) => a + b, 0)} collected reviews tagged (${totals}) · partner complaints excluded · report: ${D.report_name || "none"}`;
+const waiting = Object.entries(D.collected).filter(([s]) => !D.tagged[s]).map(([s, n]) => `${src(s)} (${fmt(n)} collected, not analysed yet)`);
+$("updated").textContent = "Updated " + D.generated;
+$("about").replaceChildren(el("b", { textContent: "What this is: " }),
+  `${fmt(D.reviews.length)} public customer reviews of Urban Company from ${tally(D.reviews, r => r.source).map(([k]) => src(k)).join(", ")}, read and labelled by AI. `,
+  "Left out: InstaHelp, Urban Company's own products (Native purifiers, smart locks) and complaints written by service professionals. ",
+  waiting.length ? "Waiting: " + waiting.join(", ") + "." : "");
 render();
 </script>
 </body>
