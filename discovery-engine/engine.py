@@ -1,8 +1,10 @@
 """Urban Company discovery engine: collect public reviews, tag them with Claude, write a dated report.
 
 Usage:  python engine.py collect | tag | report | dashboard | run   (run = all four; safe to re-run, only new data is processed)
+        python engine.py golden   (fills the Engine and Match columns of your golden set in data/)
 """
-import csv, datetime as dt, html, json, re, sqlite3, sys, time
+from collections import Counter
+import csv, datetime as dt, html, json, random, re, sqlite3, sys, time
 from pathlib import Path
 
 import os, requests, requests.adapters
@@ -15,6 +17,7 @@ DB = DATA / "reviews.db"
 MANUAL = DATA / "manual"      # hand-collected CSVs (Trustpilot, Reddit sample): source,id,date,rating,text,url
 CONTEXT = DATA / "context"    # investor PDFs
 REPORTS = ROOT / "reports"
+GOLDEN = next(DATA.glob("Golden*.csv"), DATA / "golden.csv")  # your hand-labelled set; `golden` fills only its Engine/Match columns
 # LLM_PROVIDER in .env picks the API (default gemini); LLM_MODEL overrides the model.
 PROVIDERS = {  # name: (OpenAI-compatible endpoint, .env key var, default model)
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI", "gemini-2.5-flash-lite"),
@@ -311,13 +314,18 @@ def tag(limit=None):
         if missing:
             print(f"  chunk {i}: {len(missing)} reviews not tagged, will retry next run")
         for ref, t in tags.items():
-            if t["key_quote"] and norm(t["key_quote"]) not in norm(chunk[ref][2]):
-                t["key_quote"] = None  # not verbatim: drop rather than misquote a customer
-            if not (t["rebooking_evidence"] and norm(t["rebooking_evidence"]) in norm(chunk[ref][2])):
-                t["rebooking"], t["rebooking_evidence"] = "not_stated", None  # rebooking must rest on the customer's own words
+            verify(t, chunk[ref][2])
             con.execute("INSERT OR REPLACE INTO tags VALUES(?,?,?)", (*chunk[ref][:2], json.dumps(t)))
         con.commit()
         print(f"  {min(i + CHUNK, len(todo))}/{len(todo)}")
+
+
+def verify(t, text):
+    if t["key_quote"] and norm(t["key_quote"]) not in norm(text):
+        t["key_quote"] = None  # not verbatim: drop rather than misquote a customer
+    if not (t["rebooking_evidence"] and norm(t["rebooking_evidence"]) in norm(text)):
+        t["rebooking"], t["rebooking_evidence"] = "not_stated", None  # rebooking must rest on the customer's own words
+    return t
 
 
 def tag_batch(chunk):
@@ -453,6 +461,86 @@ Rules:
     print(f"wrote {out}: {len(QUOTE.findall(text))} quotes checked, {len(bad)} failures")
 
 
+# ---------- golden set: your hand labels vs the engine, in your sheet's vocabulary ----------
+TEXT_COL = "Verbatim text (paste here)"
+GOLDEN_FIELDS = {"Scope": "Scope", "Category": "Category", "Primary theme": "Theme", "Booking outcome": "Outcome", "Rebooking signal": "Signal"}  # field -> Match column
+CAT_MAP = {"cleaning": "Cleaning", "pest_control": "Cleaning", "ac_appliance_repair": "AC & appliance repair",
+           "plumbing_electrical_carpentry_handyman": "Electrician, plumber, carpenter", "salon_women": "Beauty & wellness", "salon_men": "Beauty & wellness",
+           "spa_massage": "Beauty & wellness", "painting": "Painting", "other": "Other", "not_stated": "Not stated",
+           "house_help_instahelp": "InstaHelp", "water_purifier_or_uc_products": "Native product"}
+SIGNAL_MAP = {"will_not_rebook": "Won't rebook", "switched_away": "Switched offline", "will_rebook": "Will rebook",
+              "rebooked_or_regular": "Rebooked or regular", "not_stated": "Not stated"}
+THEME_MAP = {"service quality or damage": {"Job done properly the first time", "Skilled, trained professionals"},  # your primary theme -> engine themes that count as a match
+             "problem recurred after service": {"Job done properly the first time"},
+             "no-show or cancellation": {"Professional arrives on time, as booked"},
+             "charges, fees or refunds": {"Fair, upfront prices", "Fair refunds and cancellations"}}
+
+
+def engine_view(t):
+    """The engine's tag in the golden set's words. The engine has no booking-outcome field."""
+    role, cat = t.get("author_role"), t.get("category")
+    scope = ("Context, not a customer" if role in ("onlooker", "service_provider") else "Out: InstaHelp" if cat == "house_help_instahelp"
+             else "Out: Native product" if cat == "water_purifier_or_uc_products" else "In scope")
+    return {"Scope": scope, "Category": CAT_MAP.get(cat, "Not stated"), "Primary theme": "; ".join(themes_of(t.get("unmet_needs") or [])) or "none",
+            "Booking outcome": "not labelled by the engine", "Rebooking signal": SIGNAL_MAP.get(t.get("rebooking"), "Not stated")}
+
+
+def golden_match(field, mine, eng):
+    """"Yes", "No", or "" when there is nothing to compare."""
+    mine = mine.strip().lower()
+    if not mine or field == "Booking outcome":
+        return ""
+    if field == "Primary theme":  # lenient: your one primary theme vs the engine's keyword themes
+        if mine == "positive experience":
+            return "Yes" if eng == "none" else "No"
+        return ("Yes" if THEME_MAP[mine] & set(eng.split("; ")) else "No") if mine in THEME_MAP else ""
+    return "Yes" if mine == eng.strip().lower() else "No"
+
+
+def golden():
+    """Label every golden item from its pasted verbatim text with the current engine, then fill the Engine and Match columns.
+    Independent of what has been collected, so the set never ages out. Paid: well under $0.01 for 20 items."""
+    with GOLDEN.open(newline="", encoding="utf-8-sig") as fh:
+        reader = csv.DictReader(fh)
+        cols, rows = reader.fieldnames, list(reader)
+    todo = {r["ID"]: (None, None, r[TEXT_COL].strip()) for r in rows if (r.get(TEXT_COL) or "").strip()}
+    for r in rows:
+        if r["ID"] not in todo:
+            print(f"  {r['ID']}: no verbatim text yet, skipped")
+    print(f"tagging {len(todo)} golden items")
+    found = {ref: verify(t, todo[ref][2]) for ref, t in tag_batch(todo).items()} if todo else {}
+    for row in rows:
+        if row["ID"] in found:
+            eng = engine_view(found[row["ID"]])
+            for f, m in GOLDEN_FIELDS.items():
+                row[f"Engine: {f}"] = eng[f]
+                row[f"Match: {m}"] = golden_match(f, row.get(f"Your: {f}") or "", eng[f])
+    with GOLDEN.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    print(f"{GOLDEN.name}: engine labels filled for {len(found)} of {len(rows)} items")
+
+
+def golden_check():
+    """Agreement per field and every disagreement, read from the filled golden set (no API calls)."""
+    if not GOLDEN.exists():
+        return None
+    with GOLDEN.open(newline="", encoding="utf-8-sig") as fh:
+        rows = [r for r in csv.DictReader(fh) if (r.get("Your: Scope") or "").strip()]
+    fields, misses, scored = {f: [0, 0] for f in GOLDEN_FIELDS}, [], [r for r in rows if (r.get("Engine: Scope") or "").strip()]
+    for r in scored:
+        for f, m in GOLDEN_FIELDS.items():
+            v = (r.get(f"Match: {m}") or "").strip().lower()
+            if v in ("yes", "no"):
+                fields[f][1] += 1
+                fields[f][0] += v == "yes"
+            if v == "no":
+                misses.append({"id": r["ID"], "source": r["Source"], "field": f, "engine": r.get(f"Engine: {f}") or "", "mine": r.get(f"Your: {f}") or "",
+                               "text": r.get("Gist (paraphrase)") or r.get(TEXT_COL) or "", "notes": (r.get("Where the engine failed") or r.get("Why this item is in the set") or "").strip()})
+    return {"rows": len(rows), "labelled": len(scored), "pending": [r["ID"] for r in rows if r not in scored], "fields": fields, "misses": misses}
+
+
 def dashboard():
     """Rebuild reports/dashboard.html from the DB and the latest report (no API calls)."""
     con = db()
@@ -465,7 +553,12 @@ def dashboard():
             "collected": dict(con.execute("SELECT source, count(*) FROM reviews GROUP BY source").fetchall()),
             "tagged": dict(con.execute("SELECT source, count(*) FROM tags GROUP BY source").fetchall()),
             "report": latest.read_text() if latest else "", "report_name": latest.name if latest else "",
-            "report_before_scope": bool(latest) and latest.stem < SCOPE_SINCE}
+            "report_before_scope": bool(latest) and latest.stem < SCOPE_SINCE,
+            "sources": {s: {"from": a[:10], "to": b[:10]} for s, a, b in con.execute("SELECT source, min(date), max(date) FROM reviews GROUP BY source")},
+            "short": con.execute(f"SELECT count(*) FROM reviews WHERE length(title || text) < {MIN_CHARS}").fetchone()[0], "min_chars": MIN_CHARS,
+            "excluded": dict(Counter("onlooker" if t.get("author_role") == "onlooker" else "service_provider" if t.get("author_role") == "service_provider"
+                                     else "out_of_scope" for (x,) in con.execute("SELECT tag FROM tags") if not in_scope(t := json.loads(x)))),
+            "theme_rules": THEMES, "golden": golden_check()}
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")  # keep review text from closing the <script> tag
     REPORTS.mkdir(exist_ok=True)
     out = REPORTS / "dashboard.html"
@@ -480,6 +573,7 @@ def selftest():
     assert not in_scope({"author_role": "onlooker", "category": "cleaning"})
     assert themes_of(["no refund", "rude technician"]) == ["Fair refunds and cancellations", "Polite, safe behaviour"]
     assert themes_of(["hidden charges"]) == ["Fair, upfront prices"] and themes_of([]) == []
+    assert themes_of(["better customer service"]) == ["Someone to help when things go wrong"]
     assert QUOTE.findall('x "slow and late again" — [playstore:abc-1] y “curly quote here ok” - [appstore:9]') == [("slow and late again", "playstore:abc-1"), ("curly quote here ok", "appstore:9")]
     assert REF.findall("see [consumercomplaints:3546199]") == [("consumercomplaints", "3546199")]
     calls = []
@@ -496,6 +590,12 @@ def selftest():
     assert QUOTE.sub("", '"one long quote here" — [appstore:1] and "second long quote" — [appstore:2]').count('"') == 0
     assert insert_quotes("a [appstore:9] b [appstore:9] [appstore:1]", {"appstore:9": "slow and late again"}) == 'a "slow and late again" — [appstore:9] b [appstore:9] [appstore:1]'
     assert crosstab([{"city": None, "rebooking": "will_rebook"}], "city") == {"not_stated": {"will_rebook": 1}}
+    v = engine_view({"author_role": "customer", "category": "pest_control", "rebooking": "will_not_rebook", "unmet_needs": ["no refund"]})
+    assert (v["Scope"], v["Category"], v["Primary theme"], v["Rebooking signal"]) == ("In scope", "Cleaning", "Fair refunds and cancellations", "Won't rebook"), v
+    assert engine_view({"author_role": "onlooker", "category": "cleaning"})["Scope"] == "Context, not a customer"
+    assert golden_match("Primary theme", "Charges, fees or refunds", v["Primary theme"]) == "Yes" and golden_match("Primary theme", "Other", "none") == ""
+    assert golden_match("Primary theme", "Positive experience", "none") == "Yes" and golden_match("Booking outcome", "Not delivered", "x") == ""
+    assert golden_match("Rebooking signal", "won't rebook", "Won't rebook") == "Yes" and golden_match("Category", "", "Cleaning") == ""
     print("selftest ok")
 
 
@@ -510,6 +610,7 @@ if __name__ == "__main__":
     elif cmd == "report": report()
     elif cmd == "selftest": selftest()
     elif cmd == "dashboard": dashboard()
+    elif cmd == "golden": golden()
     elif cmd == "run":
         collect()
         try:

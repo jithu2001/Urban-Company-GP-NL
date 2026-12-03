@@ -142,6 +142,38 @@ dialog::backdrop { background: rgba(15,15,25,.45); backdrop-filter: blur(2px); }
 .review p { margin: 0; overflow-wrap: anywhere; }
 .tag-back { background: var(--good-soft); } .tag-gone { background: var(--amber-soft); }
 a { color: var(--accent); }
+
+/* opportunity areas */
+.opp { display: grid; grid-template-columns: minmax(150px, 38%) 1fr 64px; gap: 4px 14px; align-items: center; width: 100%; background: none; border: 0; padding: 8px 0; text-align: left; cursor: pointer; border-top: 1px solid var(--line); }
+.opp:first-child { border-top: 0; }
+.opp .lab b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.opp .lab span { font-size: 12px; color: var(--ink-2); }
+.opp .track { height: 12px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+.opp .fill { display: block; height: 100%; background: var(--amber); border-radius: 999px; min-width: 4px; }
+.opp .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.opp .up { color: var(--ink); font-weight: 600; }
+@media (max-width: 600px) { .opp { grid-template-columns: 1fr 56px; } .opp .lab { grid-column: 1 / -1; } }
+
+/* how we know */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+.steps li { background: var(--soft); border-radius: 16px; padding: 14px; }
+.steps .num { font-size: 26px; font-weight: 500; letter-spacing: -.5px; }
+.steps b { display: block; margin-bottom: 2px; }
+.steps p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th, .tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.tbl th { color: var(--ink-2); font-weight: 500; }
+.tbl td.n, .tbl th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.log { display: grid; gap: 12px; }
+.log article { background: var(--soft); border-radius: 16px; padding: 14px 16px; }
+.log h3 { margin: 0 0 6px; font-size: 14px; }
+.log dl { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+.log dt { color: var(--ink-2); }
+.log dd { margin: 0; }
+@media (max-width: 600px) { .log dl { grid-template-columns: 1fr; } .log dd { margin-bottom: 6px; } }
+code { background: var(--soft); border-radius: 6px; padding: 1px 6px; font-size: 12px; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -152,6 +184,7 @@ a { color: var(--accent); }
       <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
       <button role="tab" aria-selected="false" data-tab="questions">The 8 questions</button>
       <button role="tab" aria-selected="false" data-tab="reviews">Read the reviews</button>
+      <button role="tab" aria-selected="false" data-tab="method">How we know</button>
     </nav>
     <span class="pill" id="updated"></span>
   </header>
@@ -180,6 +213,13 @@ a { color: var(--accent); }
         <div class="big" id="total"></div>
         <div class="srcs" id="srcs"></div>
       </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Where to act: what costs repeat bookings</h2>
+      <p class="hint" id="opp-hint"></p>
+      <div id="opps"></div>
+      <p class="small muted" style="margin:12px 0 0">How to read this: the bar is how many reviewers with that problem say they won't book again or have switched. The comparison is with reviewers who name a different problem. These are counts of public reviewers, not of all customers. One review can raise several problems, and "won't book again" is an upper limit (see "Will they book again?" below). Pick a service in the filters to compare areas within it.</p>
     </div>
 
     <div class="grid g-3">
@@ -227,6 +267,38 @@ a { color: var(--accent); }
   <section data-panel="reviews" hidden>
     <p class="muted" id="count"></p>
     <div class="rgrid" id="reviews"></div>
+  </section>
+
+  <section data-panel="method" hidden>
+    <div class="card" style="margin-bottom:16px">
+      <h2>How the engine works</h2>
+      <p class="hint">Every week it runs these steps on new reviews only. The numbers are from this build.</p>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="grid g-2">
+      <div class="card">
+        <h2>Sources and volume</h2>
+        <p class="hint">Everything collected, and how much reached the analysis</p>
+        <div class="scroll"><table class="tbl" id="sources"></table></div>
+      </div>
+      <div class="card">
+        <h2>How themes are found</h2>
+        <p class="hint" id="theme-hint"></p>
+        <div class="rows" id="theme-rules"></div>
+      </div>
+    </div>
+    <div class="grid g-2">
+      <div class="card">
+        <h2>Golden set: the AI checked against hand labels</h2>
+        <p class="hint">About 20 reviews labelled by a person without looking at the AI's labels, then compared field by field</p>
+        <div id="golden"></div>
+      </div>
+      <div class="card">
+        <h2>Where AI output was rejected or corrected</h2>
+        <p class="hint">Problems found by checking the AI's work, and what changed</p>
+        <div class="log" id="corrections"></div>
+      </div>
+    </div>
   </section>
 
   <dialog id="answer" aria-labelledby="answer-title">
@@ -295,8 +367,14 @@ function render() {
   const cats = tally(rows, r => r.category || "not_stated");
   const named = cats.filter(([k]) => k !== "not_stated");
   const backs = { back: 0, gone: 0, unsaid: 0 }; rows.forEach(r => backs[backOf(r)]++);
-  const altRows = rows.filter(r => (r.alternatives_outside_app || []).length);
-  const alts = tally(altRows, r => [...new Set(r.alternatives_outside_app.map(a => a.toLowerCase()))]);
+  const altsOf = r => [...new Set((r.alternatives_outside_app || []).map(a => a.toLowerCase()).filter(a => a !== "not_stated"))];  // the tagger sometimes writes "not_stated" into the list
+  const altRows = rows.filter(r => altsOf(r).length);
+  const alts = tally(altRows, altsOf);
+
+  // opportunity areas for the business metric (assumed: repeat bookings): which unmet needs come with the most "won't book again"
+  const gone = rs => rs.filter(r => backOf(r) === "gone").length;
+  const opps = themes.map(([k, n]) => { const inT = needRows.filter(r => r.themes.includes(k)), rest = needRows.filter(r => !r.themes.includes(k));
+    return { k, n, g: gone(inT), rest: rest.length ? gone(rest) / rest.length : null }; }).sort((a, b) => b.g - a.g || b.n - a.n);
 
   // active filter chips
   const act = [["source", src], ["category", cat], ["back", k => BACK[k]], ["theme", k => "Missing: " + k], ["stars", k => k === "none" ? "No star rating" : k + "★"], ["alt", k => "Goes to: " + k], ["q", k => `“${k}”`]]
@@ -308,6 +386,11 @@ function render() {
   if (themes.length) t.push(["!", el("span", {}, "The most common complaint is about ", el("b", { textContent: themes[0][0].toLowerCase() }),
     `: ${fmt(themes[0][1])} of the ${fmt(needRows.length)} reviews that say what was missing (${pct(themes[0][1], needRows.length)}).`
     + (themes[1] ? ` Next: ${themes[1][0].toLowerCase()} (${pct(themes[1][1], needRows.length)}).` : ""))]);
+  if (opps.length && opps[0].g) t.push(["↯", el("span", {}, "Biggest risk to repeat bookings: ", el("b", { textContent: opps[0].k.toLowerCase() }),
+    `. ${fmt(opps[0].g)} reviewers with this problem say they won't book again (${pct(opps[0].g, opps[0].n)} of ${fmt(opps[0].n)})`
+    + (opps[0].rest != null ? `, against ${Math.round(100 * opps[0].rest)}% of reviewers with other problems.` : ".")
+    + (() => { const w = opps.filter(o => o.rest != null && o.n >= 30).sort((a, b) => (b.g / b.n - b.rest) - (a.g / a.n - a.rest))[0];
+      return w && w !== opps[0] ? ` Sharpest: ${w.k.toLowerCase()}, where ${pct(w.g, w.n)} say so (others ${Math.round(100 * w.rest)}%).` : ""; })())]);
   if (rated.length) t.push(["★", el("span", {}, el("b", { textContent: pct(starCount(1), rated.length) }), ` of rated reviews give 1 star and ${pct(starCount(5), rated.length)} give 5 stars. Unhappy customers write more reviews, so read every number as "among reviewers", not "among all customers".`)]);
   if (named.length) t.push(["◎", el("span", {}, "The service people write about most is ", el("b", { textContent: cat(named[0][0]) }), ` (${fmt(named[0][1])} reviews)`
     + (named[1] ? `, then ${cat(named[1][0])} (${fmt(named[1][1])}).` : ".") + ` ${pct(rows.length - named.reduce((s, p) => s + p[1], 0), rows.length)} of reviews don't name a service.`)]);
@@ -320,6 +403,19 @@ function render() {
   $("total").textContent = fmt(rows.length);
   $("srcs").replaceChildren(...tally(rows, r => r.source).map(([k, n]) => el("button", { className: "src", title: "Show only " + src(k), onclick: () => setF("source", k) },
     el("div", { className: "n", textContent: fmt(n) }), el("div", { className: "l", textContent: src(k) }))));
+
+  // opportunity areas
+  $("opp-hint").textContent = `Business metric (assumed): repeat bookings. Each problem area is ranked by how many reviewers who raise it say they won't book again. Based on the ${fmt(needRows.length)} reviews in view that say what was missing. Click a row to read them.`;
+  const gmax = Math.max(1, ...opps.map(o => o.g));
+  $("opps").replaceChildren(...(opps.length ? opps.map(o => {
+    const r = o.g / o.n, d = o.rest == null ? null : Math.round(100 * (r - o.rest));
+    const tip = `${o.k}: ${fmt(o.g)} of ${fmt(o.n)} reviewers say they won't book again`;
+    return el("button", { className: "opp", title: tip + " — click to read them", ariaLabel: tip, onclick: () => setF("theme", o.k) },
+      el("span", { className: "lab" }, el("b", { textContent: o.k }), el("span", {}, `${pct(o.g, o.n)} of ${fmt(o.n)} won't book again`,
+        d == null ? "" : ` · others ${Math.round(100 * o.rest)}% `, d == null ? null : el("span", { className: "up", textContent: d > 0 ? `(+${d} pts)` : `(${d} pts)` }))),
+      el("span", { className: "track" }, el("span", { className: "fill", style: `width:${100 * o.g / gmax}%` })),
+      el("span", { className: "v", textContent: fmt(o.g) }));
+  }) : [el("p", { className: "muted", textContent: "No reviews in view say what was missing." })]));
 
   // what's missing
   $("needs-hint").textContent = `Grouped from the ${fmt(needRows.length)} reviews that say what was missing, by the words they use. Approximate: one review can fall in several groups. Click a bar to read them.`;
@@ -426,7 +522,69 @@ questions();
 document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
+  for (const x of [document.querySelector(".filters"), $("active")]) x.style.display = b.dataset.tab === "method" ? "none" : "";  // filters don't apply to the method page
 });
+
+// how we know: pipeline, sources, themes, golden set, corrections
+function method() {
+  const coll = Object.values(D.collected).reduce((a, b) => a + b, 0), tagged = Object.values(D.tagged).reduce((a, b) => a + b, 0), ex = D.excluded || {};
+  const needRows = D.reviews.filter(r => (r.unmet_needs || []).length), themed = needRows.filter(r => r.themes.length).length;
+  const checked = (D.report.match(QUOTE_RE) || []).length, failed = ((D.report.split(/\n## Quote check failures/)[1] || "").match(/^- /gm) || []).length;
+  const step = (num, title, text) => el("li", {}, el("div", { className: "num", textContent: num }), el("b", { textContent: title }), el("p", { textContent: text }));
+  $("steps").replaceChildren(
+    step(fmt(coll), "1. Collect", `Public reviews and comments from ${Object.keys(D.collected).map(src).join(", ")}. Only new ones are fetched each week. Emails and phone numbers are removed before saving.`),
+    step(fmt(D.short), "2. Skip the too-short", `Reviews under ${D.min_chars} characters ("good service") are skipped: they say nothing about why.`),
+    step(fmt(tagged), "3. AI reads and labels", "Gemini (cheapest Flash-Lite model) labels each review: who wrote it, which service, will they book again, what was missing, where else they go, plus one quote. Fields the review doesn't state stay empty."),
+    step(fmt(D.reviews.length), "4. Check and filter", `Code checks the AI: a quote must appear word for word in the review, and "book again" needs the customer's own words. Left out: ${fmt(ex.onlooker || 0)} comments that only react to a video, ${fmt(ex.service_provider || 0)} posts by service professionals, ${fmt(ex.out_of_scope || 0)} about InstaHelp or UC products.`),
+    step(pct(themed, needRows.length), "5. Group into themes", `${fmt(themed)} of the ${fmt(needRows.length)} reviews that say what was missing fall into at least one of ${Object.keys(D.theme_rules).length} themes (keyword rules, see "How themes are found").`),
+    step(fmt(checked), "6. Answer and verify", `A stronger Gemini Flash model answers the 8 questions. Each claim needs a review count and cited review ids; the code inserts the real quotes. Latest report: ${fmt(checked)} quotes checked, ${fmt(failed)} failed the check.`));
+
+  const n = tally(D.reviews, r => r.source), inScope = Object.fromEntries(n);
+  $("sources").replaceChildren(el("thead", {}, el("tr", {}, ...["Source", "Dates", "Collected", "AI-labelled", "In the analysis"].map((h, i) => el("th", { className: i > 1 ? "n" : "", textContent: h })))),
+    el("tbody", {}, ...Object.entries(D.collected).sort((a, b) => b[1] - a[1]).map(([s, c]) => el("tr", {}, el("td", { textContent: src(s) }),
+      el("td", { className: "small muted", textContent: D.sources[s] ? `${D.sources[s].from} → ${D.sources[s].to}` : "" }),
+      ...[c, D.tagged[s] || 0, inScope[s] || 0].map(v => el("td", { className: "n", textContent: fmt(v) })))),
+      el("tr", {}, el("td", {}, el("b", { textContent: "Total" })), el("td"), ...[coll, tagged, D.reviews.length].map(v => el("td", { className: "n" }, el("b", { textContent: fmt(v) }))))));
+
+  $("theme-hint").textContent = `The AI writes each review's unmet needs in its own words (no fixed list). Code then sorts them into themes by the words used: a need mentioning "refund" or "cancel" goes to refunds, and so on. ${fmt(needRows.length - themed)} reviews with needs match no theme. Keyword matching is approximate, and one need can land in two themes.`;
+  const words = re => re.split("|").slice(0, 5).map(w => w.replace(/\\b|\(\?<![^)]*\)|[?\\()]/g, "").replace(/ \?/g, " ")).join(", ");
+  $("theme-rules").replaceChildren(...Object.entries(D.theme_rules).map(([k, re]) => el("div", { className: "row" }, el("span", {}, el("b", { textContent: k }), el("br"), el("span", { className: "small muted", textContent: words(re) + "…" })), el("span", { textContent: fmt(D.reviews.filter(r => r.themes.includes(k)).length) }))));
+
+  const g = D.golden, FIELD = { Scope: "In scope or not", Category: "Service", "Primary theme": "Main problem", "Rebooking signal": "Book again?" };
+  const how = el("div", { className: "note", style: "margin:0" }, el("b", { textContent: "To score more items: " }),
+    "paste each review's exact words into the \"Verbatim text\" column of your golden set in ", el("code", { textContent: "data/" }), ", then run ",
+    el("code", { textContent: "engine.py golden" }), " (the AI labels every item from its pasted text, for well under $0.01, and fills the Engine and Match columns) and ",
+    el("code", { textContent: "engine.py dashboard" }), ".");
+  if (!g || !g.rows) $("golden").replaceChildren(el("p", { className: "muted", textContent: "No golden set found in data/." }), how);
+  else if (!g.labelled) $("golden").replaceChildren(el("p", {}, el("b", { textContent: `${g.rows} hand-labelled items, none scored yet.` })), how);
+  else {
+    const f = Object.entries(g.fields).filter(([, [, t]]) => t);
+    $("golden").replaceChildren(el("p", { className: "muted", textContent: `${g.labelled} of ${g.rows} hand-labelled items scored so far. Booking outcome is in the hand labels but the engine doesn't label it, so it isn't scored.` }),
+      ...f.map(([k, [ok, t]]) => el("div", { className: "hbar", style: "cursor:default" }, el("span", { className: "lab", textContent: FIELD[k] || k }),
+        el("span", { className: "track" }, el("span", { className: "fill", style: `width:${100 * ok / t}%` })), el("span", { className: "v" }, el("b", { textContent: `${ok}/${t}` }), " · " + pct(ok, t)))),
+      el("p", { className: "small muted", textContent: "Main problem counts as a match when your one main problem is among the engine's themes, so it is the most lenient row." }),
+      g.pending.length ? how : null,
+      g.misses.length ? el("h3", { className: "section-title", textContent: `Where it failed (${g.misses.length})` }) : null,
+      el("div", { className: "log" }, ...g.misses.map(m => el("article", {}, el("h3", { textContent: `${m.id} · ${FIELD[m.field] || m.field} · ${m.source}` }),
+        el("dl", {}, el("dt", { textContent: "AI said" }), el("dd", { textContent: m.engine }), el("dt", { textContent: "Hand label" }), el("dd", { textContent: m.mine }),
+          m.notes ? el("dt", { textContent: "Note" }) : null, m.notes ? el("dd", { textContent: m.notes }) : null),
+        el("p", { className: "small muted", style: "margin:8px 0 0", textContent: m.text.length > 300 ? m.text.slice(0, 300) + "…" : m.text })))));
+  }
+
+  const fix = (title, saw, did, now) => el("article", {}, el("h3", { textContent: title }),
+    el("dl", {}, el("dt", { textContent: "What we saw" }), el("dd", { textContent: saw }), el("dt", { textContent: "What we did" }), el("dd", { textContent: did }), el("dt", { textContent: "Result" }), el("dd", { textContent: now })));
+  $("corrections").replaceChildren(
+    fix("1. The AI made up customer quotes", "With the cheapest model writing the report, its own summaries appeared in quote marks as if customers had said them: 73 flagged in one report.",
+      "Rejected that report. The model now only cites review ids, and the code inserts each customer's real words. The report moved to the stronger Gemini Flash model, and every quote is checked word for word.",
+      "0 flags on the same reviews. Each report now lists any quote that fails the check."),
+    fix("2. Angry reviews were labelled \"won't book again\"", "The AI marked angry complaints as \"won't book again\" even when the customer never said so.",
+      "A \"book again\" label now needs the customer's exact words, and the code checks those words are in the review; otherwise it becomes \"didn't say\". A more careful reasoning setting was tested and rejected because it labelled more, not fewer.",
+      "Not fully solved: in a spot-check of 20, about half said it clearly. So the dashboard treats \"won't book again\" as an upper limit, and the golden set measures how often the label is right."),
+    fix("3. A theme rule counted the wrong reviews", "The rule for \"Job done properly\" matched the word \"service\", so \"bad customer service\" complaints were counted as poor-quality work.",
+      "Corrected the rule so \"customer service\" goes only to \"Someone to help when things go wrong\". A test now guards this case.",
+      "Job-quality counts are no longer inflated by support complaints."));
+}
+method();
 
 const waiting = Object.entries(D.collected).filter(([s]) => !D.tagged[s]).map(([s, n]) => `${src(s)} (${fmt(n)} collected, not analysed yet)`);
 $("updated").textContent = "Updated " + D.generated;

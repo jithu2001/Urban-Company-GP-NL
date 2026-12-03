@@ -27,6 +27,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Try `tag 30` first and read the tags before the full backfill.
 
+## Golden set (hand labels)
+
+Your hand-labelled set is `data/Golden Set*.csv` (any `data/Golden*.csv`). `engine.py golden` has the current engine label each item's pasted "Verbatim text" from scratch (well under $0.01 for 20) and fills only the `Engine:` and `Match:` columns. It never looks at the collected reviews, so the set doesn't age as new reviews arrive. Re-run it after changing the tagging prompt or model to see whether the change helped. Items with no verbatim text are skipped. It is not part of the weekly `run`. The "How we know" tab then shows agreement per field and every miss.
+
+- The engine's labels are translated into the sheet's words (`CAT_MAP`, `SIGNAL_MAP` in `engine.py`). Pest control counts as Cleaning.
+- Primary theme is lenient: it matches when your one main problem is among the engine's keyword themes (`THEME_MAP`). "Other" isn't scored.
+- Booking outcome isn't scored: the engine has no such field.
+
 ## Scope
 
 InstaHelp (quick-service housekeeping) and Urban Company's own products (Native water purifiers, smart locks) are out of scope. They are still tagged so they can be recognised, then left out of the report and dashboard (`OUT_OF_SCOPE` in `engine.py`).
