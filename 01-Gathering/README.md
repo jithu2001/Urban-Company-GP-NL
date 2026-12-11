@@ -54,4 +54,14 @@ These are convenience samples, not a representative or exhaustive customer surve
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
+node tests/test_reddit_console.js
 ```
+
+## Reddit thread: export loaded comments in Chrome
+
+1. Open [the Urban Company thread in r/india](https://www.reddit.com/r/india/comments/yekdqy/is_urban_company_really_that_good/) in Chrome.
+2. Wait for comments to load, scroll down, and manually expand any **More replies** or collapsed threads you want. Only currently loaded comments can be exported; the export is not guaranteed to contain the full thread.
+3. Open DevTools with `Ctrl+Shift+J` (or `Cmd+Option+J` on macOS), select **Console**, and paste the complete contents of `reddit_console.js`. Press Enter. If Chrome blocks pasting, follow its on-screen instructions to allow it.
+4. Chrome downloads `reddit_yekdqy_comments.csv` to its Downloads folder. It uses the same header as `data/reviews.csv`, but is a separate file; it is not merged automatically. Re-running downloads another snapshot and does not deduplicate across files.
+
+The script reads the visible page's loaded comment elements and makes no API requests. It includes available replies, skips deleted/removed or unreadable bodies and duplicate IDs, and does not export author names. The sampling bucket is `thread_loaded_comments`, and rating and title are blank. User mentions, common Indian phone numbers and email addresses in comment text are masked; this is not comprehensive de-identification. Some publication dates can be blank if Reddit does not expose them. Reddit's page structure may change, so check the console's exported and skipped counts.
