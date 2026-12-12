@@ -239,9 +239,9 @@ if page=='Overview':
             counts=[{'Source':source,'Uploaded rows':raw_sources.get(source,0),'Unique valid entries':processed.get(source,0)} for source in sorted(set(raw_sources)|set(processed))]
             left,right=st.columns([3,2])
             with left:
-                fig=px.bar(x=list(processed),y=list(processed.values()),labels={'x':'Source','y':'Unique entries'},color_discrete_sequence=['#6478c9'])
-                fig.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',margin=dict(l=5,r=10,t=15,b=0),height=270,font_color='#6e7b8f')
-                fig.update_yaxes(gridcolor='#edf0f5'); fig.update_xaxes(showgrid=False)
+                fig=px.bar(x=list(processed),y=list(processed.values()),labels={'x':'Source','y':'Unique entries'},color_discrete_sequence=['#2B2539'])
+                fig.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',margin=dict(l=5,r=10,t=15,b=0),height=270,bargap=.55,font_color='#7B6767')
+                fig.update_yaxes(gridcolor='#E4E0DA'); fig.update_xaxes(showgrid=False)
                 st.plotly_chart(fig,use_container_width=True)
             with right:
                 st.write('**By platform**')
@@ -441,9 +441,9 @@ elif page=='Discovery Insights':
                 counts=distribution(rel,field)
                 if not counts:
                     st.caption(f'No {label.lower()} identified in this selection.'); return
-                fig=px.bar(x=list(counts.values()),y=list(counts),orientation='h',labels={'x':'Entries','y':''},title=label,color_discrete_sequence=['#7a89d1'])
-                fig.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',margin=dict(l=10,r=10,t=45,b=10),height=300,font_color='#6e7b8f',title_font_color='#253248')
-                fig.update_xaxes(gridcolor='#edf0f5'); fig.update_yaxes(showgrid=False,autorange='reversed')
+                fig=px.bar(x=list(counts.values()),y=list(counts),orientation='h',labels={'x':'Entries','y':''},title=label,color_discrete_sequence=['#7B6767'])
+                fig.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',margin=dict(l=10,r=10,t=45,b=10),height=300,bargap=.45,font_color='#7B6767',title_font_color='#2B2539')
+                fig.update_xaxes(gridcolor='#E4E0DA'); fig.update_yaxes(showgrid=False,autorange='reversed')
                 st.plotly_chart(fig,use_container_width=True)
             a,b=st.columns(2)
             with a: bar('service_category','Services mentioned'); bar('service_experience','Service experience')

@@ -4,7 +4,17 @@ maxUploadSize = 10
 [browser]
 gatherUsageStats = false
 [theme]
-primaryColor = "#4055bd"
-backgroundColor = "#f6f7fb"
-secondaryBackgroundColor = "#ffffff"
-textColor = "#192336"
+primaryColor = "#2B2539"
+backgroundColor = "#F4F2EE"
+secondaryBackgroundColor = "#EBE9E4"
+textColor = "#2B2539"
+borderColor = "#DDD8D1"
+baseRadius = "8px"
+font = "Instrument Sans:https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+[theme.sidebar]
+backgroundColor = "#2B2539"
+secondaryBackgroundColor = "#363044"
+textColor = "#EBE9E4"
+primaryColor = "#EEEFC8"
+borderColor = "#433B52"
