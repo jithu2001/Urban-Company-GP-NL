@@ -1,0 +1,580 @@
+{
+ "categories": [
+  {
+   "id": "ac-appliance",
+   "name": "AC & Appliance Repair",
+   "image": "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "cleaning",
+   "name": "Cleaning",
+   "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "plumbing",
+   "name": "Plumbing",
+   "image": "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "electrician",
+   "name": "Electrician",
+   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "carpentry",
+   "name": "Carpentry",
+   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "salon-women",
+   "name": "Salon for Women",
+   "image": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "salon-men",
+   "name": "Salon for Men",
+   "image": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "pest-control",
+   "name": "Pest Control",
+   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format"
+  }
+ ],
+ "services": [
+  {
+   "id": "ac-service",
+   "name": "AC Service (Foam-jet)",
+   "categoryId": "ac-appliance",
+   "description": "Routine deep cleaning of indoor and outdoor units for better cooling and airflow.",
+   "problems": [
+    "annual or seasonal AC maintenance",
+    "dusty filters",
+    "reduced airflow"
+   ],
+   "includes": [
+    "Filter and coil foam-jet cleaning",
+    "Drain pipe flush",
+    "Cooling performance check"
+   ],
+   "priceFrom": 599,
+   "priceNote": "per AC",
+   "durationMins": 60
+  },
+  {
+   "id": "ac-repair",
+   "name": "AC Inspection & Repair",
+   "categoryId": "ac-appliance",
+   "description": "A technician inspects your AC, explains the likely cause and quotes any repair before starting work.",
+   "problems": [
+    "AC not cooling",
+    "water leaking from AC",
+    "unusual noise from AC",
+    "AC not turning on",
+    "bad smell from AC"
+   ],
+   "includes": [
+    "Full inspection of indoor and outdoor units",
+    "Repair quote before work starts",
+    "Visit charge adjusted in repair cost"
+   ],
+   "priceFrom": 499,
+   "priceNote": "inspection visit; repair quoted on site",
+   "durationMins": 60,
+   "inspection": true
+  },
+  {
+   "id": "washing-machine-repair",
+   "name": "Washing Machine Inspection & Repair",
+   "categoryId": "ac-appliance",
+   "description": "Inspection for front and top-load machines, with a repair quote before work starts.",
+   "problems": [
+    "washing machine not starting",
+    "not draining",
+    "unusual noise or vibration",
+    "water leaking",
+    "not spinning"
+   ],
+   "includes": [
+    "Inspection and fault finding",
+    "Repair quote before work starts",
+    "Spare parts at listed rates"
+   ],
+   "priceFrom": 349,
+   "priceNote": "inspection visit; repair quoted on site",
+   "durationMins": 60,
+   "image": "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=600&h=400&fit=crop&q=70&auto=format",
+   "inspection": true
+  },
+  {
+   "id": "refrigerator-repair",
+   "name": "Refrigerator Inspection & Repair",
+   "categoryId": "ac-appliance",
+   "description": "Inspection for single and double-door refrigerators, with a repair quote before work starts.",
+   "problems": [
+    "fridge not cooling",
+    "fridge making noise",
+    "water leaking from fridge",
+    "ice build-up"
+   ],
+   "includes": [
+    "Inspection and fault finding",
+    "Repair quote before work starts"
+   ],
+   "priceFrom": 349,
+   "priceNote": "inspection visit; repair quoted on site",
+   "durationMins": 60,
+   "inspection": true
+  },
+  {
+   "id": "water-purifier-service",
+   "name": "Water Purifier Service",
+   "categoryId": "ac-appliance",
+   "description": "Filter check and servicing for RO and UV water purifiers.",
+   "problems": [
+    "water tastes odd",
+    "low purifier flow",
+    "purifier filter change"
+   ],
+   "includes": [
+    "Filter and membrane check",
+    "Tank cleaning",
+    "Water TDS check"
+   ],
+   "priceFrom": 399,
+   "priceNote": "per purifier",
+   "durationMins": 45
+  },
+  {
+   "id": "bathroom-deep-clean",
+   "name": "Bathroom Deep Cleaning",
+   "categoryId": "cleaning",
+   "description": "Machine scrubbing of tiles, fittings and floors to remove hard-water stains and grime.",
+   "problems": [
+    "dirty bathroom",
+    "hard-water stains",
+    "tile and grout stains"
+   ],
+   "includes": [
+    "Tiles, floor and grout scrubbing",
+    "Fittings and mirror descaling",
+    "Toilet and basin deep clean"
+   ],
+   "priceFrom": 549,
+   "priceNote": "per bathroom",
+   "durationMins": 75,
+   "image": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "kitchen-deep-clean",
+   "name": "Kitchen Deep Cleaning",
+   "categoryId": "cleaning",
+   "description": "Degreasing of cabinets, slab, tiles and appliances exteriors.",
+   "problems": [
+    "greasy kitchen",
+    "oily tiles and cabinets",
+    "chimney exterior grease"
+   ],
+   "includes": [
+    "Cabinet interiors and exteriors",
+    "Slab, sink and tile degreasing",
+    "Appliance exteriors"
+   ],
+   "priceFrom": 1499,
+   "priceNote": "per kitchen",
+   "durationMins": 180,
+   "image": "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "sofa-cleaning",
+   "name": "Sofa Cleaning",
+   "categoryId": "cleaning",
+   "description": "Shampoo and vacuum cleaning for fabric sofas to lift dust and stains.",
+   "problems": [
+    "dirty sofa",
+    "sofa stains",
+    "dusty upholstery"
+   ],
+   "includes": [
+    "Dry vacuuming",
+    "Shampoo wet cleaning",
+    "Stain spot treatment"
+   ],
+   "priceFrom": 599,
+   "priceNote": "for 3 seats",
+   "durationMins": 60,
+   "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "carpet-cleaning",
+   "name": "Carpet Cleaning",
+   "categoryId": "cleaning",
+   "description": "Vacuum and shampoo cleaning for carpets and rugs.",
+   "problems": [
+    "dirty carpet",
+    "carpet stains",
+    "dusty rug"
+   ],
+   "includes": [
+    "Dry vacuuming",
+    "Shampoo cleaning"
+   ],
+   "priceFrom": 399,
+   "priceNote": "per carpet up to 6x4 ft",
+   "durationMins": 45,
+   "image": "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "full-home-deep-clean",
+   "name": "Full Home Deep Cleaning",
+   "categoryId": "cleaning",
+   "description": "Top-to-bottom deep cleaning of every room, kitchen and bathroom.",
+   "problems": [
+    "moving in or out",
+    "whole house cleaning",
+    "festival cleaning"
+   ],
+   "includes": [
+    "All rooms, kitchen and bathrooms",
+    "Windows and fans",
+    "Floor scrubbing"
+   ],
+   "priceFrom": 3999,
+   "priceNote": "for 2 BHK unfurnished",
+   "durationMins": 360,
+   "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "tap-leak-repair",
+   "name": "Tap & Leak Repair",
+   "categoryId": "plumbing",
+   "description": "Fixing dripping taps, leaking pipes and loose connections under sinks.",
+   "problems": [
+    "leaking tap",
+    "dripping faucet",
+    "pipe leak under sink",
+    "low water pressure from tap"
+   ],
+   "includes": [
+    "Leak inspection",
+    "Washer or cartridge replacement",
+    "Connection tightening"
+   ],
+   "priceFrom": 199,
+   "priceNote": "per tap; parts extra",
+   "durationMins": 45,
+   "image": "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "drain-blockage",
+   "name": "Drain Blockage Removal",
+   "categoryId": "plumbing",
+   "description": "Clearing blocked sinks, basins and bathroom drains.",
+   "problems": [
+    "blocked drain",
+    "water not draining in sink",
+    "clogged basin",
+    "bad smell from drain"
+   ],
+   "includes": [
+    "Blockage removal",
+    "Drain flow check"
+   ],
+   "priceFrom": 299,
+   "priceNote": "per drain",
+   "durationMins": 45,
+   "image": "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "toilet-repair",
+   "name": "Toilet & Flush Repair",
+   "categoryId": "plumbing",
+   "description": "Repairs for running flushes, leaking cisterns and loose toilet seats.",
+   "problems": [
+    "flush not working",
+    "toilet leaking",
+    "cistern keeps running"
+   ],
+   "includes": [
+    "Flush mechanism repair",
+    "Leak sealing"
+   ],
+   "priceFrom": 299,
+   "priceNote": "per toilet; parts extra",
+   "durationMins": 45,
+   "image": "https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "switch-socket-repair",
+   "name": "Switch & Socket Repair",
+   "categoryId": "electrician",
+   "description": "Repair or replacement of faulty switches, sockets and switchboards.",
+   "problems": [
+    "switch not working",
+    "loose socket",
+    "switchboard repair"
+   ],
+   "includes": [
+    "Fault check",
+    "Switch or socket replacement"
+   ],
+   "priceFrom": 149,
+   "priceNote": "per switch; parts extra",
+   "durationMins": 30,
+   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "fan-repair",
+   "name": "Fan Repair",
+   "categoryId": "electrician",
+   "description": "Repairs for ceiling and wall fans that are slow, noisy or not running.",
+   "problems": [
+    "fan not working",
+    "fan slow",
+    "fan noise"
+   ],
+   "includes": [
+    "Fault check",
+    "Capacitor or regulator replacement"
+   ],
+   "priceFrom": 249,
+   "priceNote": "per fan; parts extra",
+   "durationMins": 45,
+   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "light-fitting",
+   "name": "Light Fitting & Installation",
+   "categoryId": "electrician",
+   "description": "Installation of lights, tube lights and decorative fixtures.",
+   "problems": [
+    "install new light",
+    "tube light not working",
+    "fix a lamp"
+   ],
+   "includes": [
+    "Fixture installation",
+    "Connection check"
+   ],
+   "priceFrom": 199,
+   "priceNote": "per fitting",
+   "durationMins": 30,
+   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "electrical-inspection",
+   "name": "Electrical Inspection",
+   "categoryId": "electrician",
+   "description": "A safety-first inspection of wiring, MCB tripping and power issues, with a quote before any work.",
+   "problems": [
+    "MCB keeps tripping",
+    "power fluctuations",
+    "wiring check",
+    "sparking switch"
+   ],
+   "includes": [
+    "Wiring and MCB check",
+    "Load and earthing check",
+    "Repair quote before work starts"
+   ],
+   "priceFrom": 199,
+   "priceNote": "inspection visit; repair quoted on site",
+   "durationMins": 45,
+   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format",
+   "inspection": true
+  },
+  {
+   "id": "furniture-repair",
+   "name": "Furniture Repair",
+   "categoryId": "carpentry",
+   "description": "Repairs for wobbly beds, tables, chairs, drawers and cupboard hinges.",
+   "problems": [
+    "broken drawer",
+    "loose cupboard hinge",
+    "wobbly table or bed"
+   ],
+   "includes": [
+    "Inspection",
+    "Hinge, channel or joint repair"
+   ],
+   "priceFrom": 299,
+   "priceNote": "per item; parts extra",
+   "durationMins": 60,
+   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "door-lock-repair",
+   "name": "Door & Lock Repair",
+   "categoryId": "carpentry",
+   "description": "Fixing doors that stick or do not close, and repairing or replacing locks.",
+   "problems": [
+    "door not closing",
+    "door lock broken",
+    "door hinge loose"
+   ],
+   "includes": [
+    "Alignment and hinge repair",
+    "Lock repair or fitting"
+   ],
+   "priceFrom": 249,
+   "priceNote": "per door; parts extra",
+   "durationMins": 45,
+   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "furniture-assembly",
+   "name": "Furniture Assembly",
+   "categoryId": "carpentry",
+   "description": "Assembly of new flat-pack beds, wardrobes, tables and shelves.",
+   "problems": [
+    "assemble new furniture",
+    "install shelves",
+    "fix TV mount"
+   ],
+   "includes": [
+    "Assembly",
+    "Wall fixing where needed"
+   ],
+   "priceFrom": 399,
+   "priceNote": "per item",
+   "durationMins": 60,
+   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "salon-women-classic",
+   "name": "Salon at Home \u2014 Waxing & Facial",
+   "categoryId": "salon-women",
+   "description": "Waxing, threading and facials at home by trained beauticians with single-use kits.",
+   "problems": [
+    "waxing",
+    "facial",
+    "threading",
+    "cleanup"
+   ],
+   "includes": [
+    "Waxing (full arms & legs)",
+    "Facial or cleanup",
+    "Threading"
+   ],
+   "priceFrom": 1199,
+   "priceNote": "starting package",
+   "durationMins": 90,
+   "image": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "salon-women-haircare",
+   "name": "Hair Care at Home",
+   "categoryId": "salon-women",
+   "description": "Haircut, hair spa and blow-dry at home.",
+   "problems": [
+    "haircut for women",
+    "hair spa",
+    "blow-dry"
+   ],
+   "includes": [
+    "Consultation",
+    "Haircut or spa",
+    "Blow-dry"
+   ],
+   "priceFrom": 699,
+   "priceNote": "starting price",
+   "durationMins": 60,
+   "image": "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "men-haircut",
+   "name": "Haircut for Men",
+   "categoryId": "salon-men",
+   "description": "Haircut and styling at home.",
+   "problems": [
+    "haircut for men",
+    "hair trim"
+   ],
+   "includes": [
+    "Haircut",
+    "Styling"
+   ],
+   "priceFrom": 299,
+   "priceNote": "per person",
+   "durationMins": 30,
+   "image": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "men-grooming",
+   "name": "Haircut & Beard Grooming",
+   "categoryId": "salon-men",
+   "description": "Haircut with beard trim and styling at home.",
+   "problems": [
+    "beard trim",
+    "shave",
+    "haircut and beard"
+   ],
+   "includes": [
+    "Haircut",
+    "Beard trim and shaping"
+   ],
+   "priceFrom": 449,
+   "priceNote": "per person",
+   "durationMins": 45,
+   "image": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "general-pest-control",
+   "name": "General Pest Control",
+   "categoryId": "pest-control",
+   "description": "Odourless gel and spray treatment for cockroaches, ants and spiders.",
+   "problems": [
+    "cockroaches",
+    "ants",
+    "spiders",
+    "silverfish"
+   ],
+   "includes": [
+    "Gel treatment in kitchen",
+    "Spray in drains and corners"
+   ],
+   "priceFrom": 999,
+   "priceNote": "for 2 BHK",
+   "durationMins": 60,
+   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format"
+  },
+  {
+   "id": "termite-control",
+   "name": "Termite Inspection & Treatment",
+   "categoryId": "pest-control",
+   "description": "Inspection of woodwork for termites with a treatment quote.",
+   "problems": [
+    "termites",
+    "wood damage",
+    "white ants"
+   ],
+   "includes": [
+    "Inspection",
+    "Treatment quote before work starts"
+   ],
+   "priceFrom": 1499,
+   "priceNote": "inspection; treatment quoted on site",
+   "durationMins": 90,
+   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format",
+   "inspection": true
+  },
+  {
+   "id": "bed-bug-control",
+   "name": "Bed Bug Control",
+   "categoryId": "pest-control",
+   "description": "Two-visit spray treatment for mattresses, furniture and corners.",
+   "problems": [
+    "bed bugs",
+    "bites at night"
+   ],
+   "includes": [
+    "Spray treatment",
+    "Follow-up visit"
+   ],
+   "priceFrom": 1599,
+   "priceNote": "for 2 BHK",
+   "durationMins": 90,
+   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format"
+  }
+ ]
+}
