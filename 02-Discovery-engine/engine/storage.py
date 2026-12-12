@@ -23,6 +23,8 @@ class Store:
         CREATE TABLE IF NOT EXISTS attempts (id INTEGER PRIMARY KEY, review_id TEXT, cache_key TEXT, status TEXT, message TEXT, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS themes (id INTEGER PRIMARY KEY, model TEXT, prompt_version TEXT, data TEXT, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS corrections (id INTEGER PRIMARY KEY, review_id TEXT, field TEXT, prediction TEXT, correction TEXT, reason TEXT, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS theme_reviews (snapshot TEXT, theme_id TEXT, decision TEXT, note TEXT, updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(snapshot,theme_id));
+        CREATE TABLE IF NOT EXISTS theme_merges (snapshot TEXT, source_id TEXT, target_id TEXT, updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(snapshot,source_id));
         CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT);
         ''')
         self.db.commit()
@@ -57,6 +59,28 @@ class Store:
     def latest_themes(self):
         row=self.db.execute('SELECT data FROM themes ORDER BY id DESC LIMIT 1').fetchone()
         return json.loads(row[0]) if row else []
+    def set_theme_review(self,snapshot,theme_id,decision,note=''):
+        if decision not in ('pending','approved','rejected'): raise ValueError('Invalid theme decision')
+        with self.db:
+            self.db.execute('INSERT OR REPLACE INTO theme_reviews(snapshot,theme_id,decision,note) VALUES (?,?,?,?)',
+                            (snapshot,theme_id,decision,note))
+    def theme_reviews(self,snapshot):
+        return {r[0]:{'decision':r[1],'note':r[2]} for r in self.db.execute('SELECT theme_id,decision,note FROM theme_reviews WHERE snapshot=?',(snapshot,))}
+    def merge_theme(self,snapshot,source_id,target_id):
+        if source_id==target_id: raise ValueError('Choose two different themes')
+        links=self.theme_merges(snapshot)
+        cursor=target_id
+        visited=set()
+        while cursor in links:
+            if cursor==source_id or cursor in visited: raise ValueError('This merge would create a cycle')
+            visited.add(cursor); cursor=links[cursor]
+        if cursor==source_id: raise ValueError('This merge would create a cycle')
+        with self.db:
+            self.db.execute('INSERT OR REPLACE INTO theme_merges(snapshot,source_id,target_id) VALUES (?,?,?)',
+                            (snapshot,source_id,target_id))
+            self.db.execute('DELETE FROM theme_reviews WHERE snapshot=? AND theme_id IN (?,?)',(snapshot,source_id,target_id))
+    def theme_merges(self,snapshot):
+        return {r[0]:r[1] for r in self.db.execute('SELECT source_id,target_id FROM theme_merges WHERE snapshot=?',(snapshot,))}
     def save_correction(self, review_id, field, prediction, correction, reason):
         with self.db: self.db.execute('INSERT INTO corrections(review_id,field,prediction,correction,reason) VALUES (?,?,?,?,?)',(review_id,field,prediction,correction,reason))
     def corrections(self):

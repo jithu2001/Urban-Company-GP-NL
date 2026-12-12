@@ -1,0 +1,301 @@
+﻿review_id,field,reference,prediction,agreement,assessment
+2778010d-499d-4c79-b6de-4f1c0811d4e8,need_type,unknown,planned,False,automatic
+4fe2268a-d514-48cd-88a3-2743add97365,need_type,unknown,planned,False,automatic
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,need_type,unknown,planned,False,automatic
+33168c78-63f7-4b65-a6de-70648fbed2fc,need_type,unknown,planned,False,automatic
+14815231009,need_type,recurring,planned,False,automatic
+14728746706,need_type,unknown,planned,False,automatic
+14882146859,need_type,unknown,planned,False,automatic
+14752637346,need_type,unknown,planned,False,automatic
+3290776,need_type,unknown,planned,False,automatic
+3154208,need_type,unknown,planned,False,automatic
+2622418,need_type,unknown,planned,False,automatic
+3522735,need_type,unknown,planned,False,automatic
+UgzBhcwxS9Ve40u3Yul4AaABAg,need_type,unknown,planned,False,automatic
+UgycPbRQvAmDCVyRVvh4AaABAg,need_type,recurring,unknown,False,automatic
+UgzlevNAbAO2bcfNMKp4AaABAg,need_type,unknown,planned,False,automatic
+UgyTuzrgIJhMs1t3qr14AaABAg,need_type,unknown,unknown,True,automatic
+itzkabk,need_type,unknown,planned,False,automatic
+itzxj6m,need_type,unknown,unknown,True,automatic
+itym4h4,need_type,unknown,unknown,True,automatic
+o9ub1ka,need_type,unknown,planned,False,automatic
+2778010d-499d-4c79-b6de-4f1c0811d4e8,repeat_booking_status,returned,unknown,False,automatic
+4fe2268a-d514-48cd-88a3-2743add97365,repeat_booking_status,unknown,unknown,True,automatic
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,repeat_booking_status,unknown,unknown,True,automatic
+33168c78-63f7-4b65-a6de-70648fbed2fc,repeat_booking_status,unknown,unknown,True,automatic
+14815231009,repeat_booking_status,returned,unknown,False,automatic
+14728746706,repeat_booking_status,returned,unknown,False,automatic
+14882146859,repeat_booking_status,unknown,unknown,True,automatic
+14752637346,repeat_booking_status,unknown,unknown,True,automatic
+3290776,repeat_booking_status,unknown,unknown,True,automatic
+3154208,repeat_booking_status,unknown,unknown,True,automatic
+2622418,repeat_booking_status,unknown,unknown,True,automatic
+3522735,repeat_booking_status,unknown,unknown,True,automatic
+UgzBhcwxS9Ve40u3Yul4AaABAg,repeat_booking_status,returned,unknown,False,automatic
+UgycPbRQvAmDCVyRVvh4AaABAg,repeat_booking_status,unknown,unknown,True,automatic
+UgzlevNAbAO2bcfNMKp4AaABAg,repeat_booking_status,returned,unknown,False,automatic
+UgyTuzrgIJhMs1t3qr14AaABAg,repeat_booking_status,unknown,unknown,True,automatic
+itzkabk,repeat_booking_status,unknown,unknown,True,automatic
+itzxj6m,repeat_booking_status,unknown,unknown,True,automatic
+itym4h4,repeat_booking_status,unknown,unknown,True,automatic
+o9ub1ka,repeat_booking_status,returned,unknown,False,automatic
+2778010d-499d-4c79-b6de-4f1c0811d4e8,repeat_within_90_days,unknown,unknown,True,automatic
+4fe2268a-d514-48cd-88a3-2743add97365,repeat_within_90_days,unknown,unknown,True,automatic
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,repeat_within_90_days,unknown,unknown,True,automatic
+33168c78-63f7-4b65-a6de-70648fbed2fc,repeat_within_90_days,unknown,unknown,True,automatic
+14815231009,repeat_within_90_days,unknown,unknown,True,automatic
+14728746706,repeat_within_90_days,unknown,unknown,True,automatic
+14882146859,repeat_within_90_days,unknown,unknown,True,automatic
+14752637346,repeat_within_90_days,unknown,unknown,True,automatic
+3290776,repeat_within_90_days,unknown,unknown,True,automatic
+3154208,repeat_within_90_days,unknown,unknown,True,automatic
+2622418,repeat_within_90_days,unknown,unknown,True,automatic
+3522735,repeat_within_90_days,unknown,unknown,True,automatic
+UgzBhcwxS9Ve40u3Yul4AaABAg,repeat_within_90_days,unknown,unknown,True,automatic
+UgycPbRQvAmDCVyRVvh4AaABAg,repeat_within_90_days,unknown,unknown,True,automatic
+UgzlevNAbAO2bcfNMKp4AaABAg,repeat_within_90_days,unknown,unknown,True,automatic
+UgyTuzrgIJhMs1t3qr14AaABAg,repeat_within_90_days,unknown,unknown,True,automatic
+itzkabk,repeat_within_90_days,unknown,unknown,True,automatic
+itzxj6m,repeat_within_90_days,unknown,unknown,True,automatic
+itym4h4,repeat_within_90_days,unknown,unknown,True,automatic
+o9ub1ka,repeat_within_90_days,unknown,unknown,True,automatic
+2778010d-499d-4c79-b6de-4f1c0811d4e8,sentiment,positive,positive,True,automatic
+4fe2268a-d514-48cd-88a3-2743add97365,sentiment,positive,positive,True,automatic
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,sentiment,mixed,negative,False,automatic
+33168c78-63f7-4b65-a6de-70648fbed2fc,sentiment,negative,negative,True,automatic
+14815231009,sentiment,positive,positive,True,automatic
+14728746706,sentiment,mixed,positive,False,automatic
+14882146859,sentiment,positive,positive,True,automatic
+14752637346,sentiment,mixed,negative,False,automatic
+3290776,sentiment,negative,negative,True,automatic
+3154208,sentiment,negative,negative,True,automatic
+2622418,sentiment,negative,negative,True,automatic
+3522735,sentiment,negative,negative,True,automatic
+UgzBhcwxS9Ve40u3Yul4AaABAg,sentiment,negative,negative,True,automatic
+UgycPbRQvAmDCVyRVvh4AaABAg,sentiment,neutral,neutral,True,automatic
+UgzlevNAbAO2bcfNMKp4AaABAg,sentiment,positive,positive,True,automatic
+UgyTuzrgIJhMs1t3qr14AaABAg,sentiment,neutral,neutral,True,automatic
+itzkabk,sentiment,mixed,mixed,True,automatic
+itzxj6m,sentiment,positive,negative,False,automatic
+itym4h4,sentiment,negative,negative,True,automatic
+o9ub1ka,sentiment,negative,negative,True,automatic
+2778010d-499d-4c79-b6de-4f1c0811d4e8,service_experience,satisfactory,satisfactory,True,automatic
+4fe2268a-d514-48cd-88a3-2743add97365,service_experience,satisfactory,satisfactory,True,automatic
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,service_experience,mixed,unsatisfactory,False,automatic
+33168c78-63f7-4b65-a6de-70648fbed2fc,service_experience,unsatisfactory,unsatisfactory,True,automatic
+14815231009,service_experience,satisfactory,satisfactory,True,automatic
+14728746706,service_experience,mixed,satisfactory,False,automatic
+14882146859,service_experience,unknown,satisfactory,False,automatic
+14752637346,service_experience,unknown,unsatisfactory,False,automatic
+3290776,service_experience,unsatisfactory,unsatisfactory,True,automatic
+3154208,service_experience,mixed,unsatisfactory,False,automatic
+2622418,service_experience,unsatisfactory,unsatisfactory,True,automatic
+3522735,service_experience,unknown,unsatisfactory,False,automatic
+UgzBhcwxS9Ve40u3Yul4AaABAg,service_experience,unsatisfactory,unsatisfactory,True,automatic
+UgycPbRQvAmDCVyRVvh4AaABAg,service_experience,unknown,unknown,True,automatic
+UgzlevNAbAO2bcfNMKp4AaABAg,service_experience,satisfactory,satisfactory,True,automatic
+UgyTuzrgIJhMs1t3qr14AaABAg,service_experience,unknown,unknown,True,automatic
+itzkabk,service_experience,mixed,mixed,True,automatic
+itzxj6m,service_experience,unknown,unsatisfactory,False,automatic
+itym4h4,service_experience,unknown,unsatisfactory,False,automatic
+o9ub1ka,service_experience,unsatisfactory,unsatisfactory,True,automatic
+2778010d-499d-4c79-b6de-4f1c0811d4e8,subsequent_service_need,yes,yes,True,automatic
+4fe2268a-d514-48cd-88a3-2743add97365,subsequent_service_need,unknown,yes,False,automatic
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,subsequent_service_need,unknown,no,False,automatic
+33168c78-63f7-4b65-a6de-70648fbed2fc,subsequent_service_need,unknown,yes,False,automatic
+14815231009,subsequent_service_need,yes,yes,True,automatic
+14728746706,subsequent_service_need,yes,yes,True,automatic
+14882146859,subsequent_service_need,unknown,yes,False,automatic
+14752637346,subsequent_service_need,yes,yes,True,automatic
+3290776,subsequent_service_need,unknown,yes,False,automatic
+3154208,subsequent_service_need,yes,yes,True,automatic
+2622418,subsequent_service_need,unknown,yes,False,automatic
+3522735,subsequent_service_need,unknown,yes,False,automatic
+UgzBhcwxS9Ve40u3Yul4AaABAg,subsequent_service_need,yes,yes,True,automatic
+UgycPbRQvAmDCVyRVvh4AaABAg,subsequent_service_need,unknown,unknown,True,automatic
+UgzlevNAbAO2bcfNMKp4AaABAg,subsequent_service_need,yes,yes,True,automatic
+UgyTuzrgIJhMs1t3qr14AaABAg,subsequent_service_need,unknown,unknown,True,automatic
+itzkabk,subsequent_service_need,unknown,yes,False,automatic
+itzxj6m,subsequent_service_need,unknown,unknown,True,automatic
+itym4h4,subsequent_service_need,unknown,unknown,True,automatic
+o9ub1ka,subsequent_service_need,yes,yes,True,automatic
+2778010d-499d-4c79-b6de-4f1c0811d4e8,uc_customer_status,customer,customer,True,automatic
+4fe2268a-d514-48cd-88a3-2743add97365,uc_customer_status,customer,customer,True,automatic
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,uc_customer_status,customer,customer,True,automatic
+33168c78-63f7-4b65-a6de-70648fbed2fc,uc_customer_status,customer,customer,True,automatic
+14815231009,uc_customer_status,customer,customer,True,automatic
+14728746706,uc_customer_status,customer,customer,True,automatic
+14882146859,uc_customer_status,unknown,customer,False,automatic
+14752637346,uc_customer_status,customer,customer,True,automatic
+3290776,uc_customer_status,customer,customer,True,automatic
+3154208,uc_customer_status,customer,customer,True,automatic
+2622418,uc_customer_status,customer,customer,True,automatic
+3522735,uc_customer_status,unknown,customer,False,automatic
+UgzBhcwxS9Ve40u3Yul4AaABAg,uc_customer_status,customer,customer,True,automatic
+UgycPbRQvAmDCVyRVvh4AaABAg,uc_customer_status,unknown,unknown,True,automatic
+UgzlevNAbAO2bcfNMKp4AaABAg,uc_customer_status,customer,customer,True,automatic
+UgyTuzrgIJhMs1t3qr14AaABAg,uc_customer_status,non-customer,unknown,False,automatic
+itzkabk,uc_customer_status,unknown,customer,False,automatic
+itzxj6m,uc_customer_status,unknown,unknown,True,automatic
+itym4h4,uc_customer_status,unknown,unknown,True,automatic
+o9ub1ka,uc_customer_status,customer,customer,True,automatic
+2778010d-499d-4c79-b6de-4f1c0811d4e8,journey_stage,service; post-service; repeat need,qualifying completion,False,automatic
+4fe2268a-d514-48cd-88a3-2743add97365,journey_stage,service; post-service,,False,automatic
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,journey_stage,booking; service; repeat need,,False,automatic
+33168c78-63f7-4b65-a6de-70648fbed2fc,journey_stage,post-service,,False,automatic
+14815231009,journey_stage,service; repeat need,planned,False,automatic
+14728746706,journey_stage,service; repeat need,planned,False,automatic
+14882146859,journey_stage,discovery; provider choice,unknown,False,automatic
+14752637346,journey_stage,booking; repeat need,unknown,False,automatic
+3290776,journey_stage,post-service,planned,False,automatic
+3154208,journey_stage,booking; service; post-service; repeat need,qualifying completion,False,automatic
+2622418,journey_stage,service; post-service; provider choice,service,False,automatic
+3522735,journey_stage,booking,,False,automatic
+UgzBhcwxS9Ve40u3Yul4AaABAg,journey_stage,service; post-service; repeat need,planned,False,automatic
+UgycPbRQvAmDCVyRVvh4AaABAg,journey_stage,provider choice,,False,automatic
+UgzlevNAbAO2bcfNMKp4AaABAg,journey_stage,service; repeat need,planned,False,automatic
+UgyTuzrgIJhMs1t3qr14AaABAg,journey_stage,not applicable,,False,automatic
+itzkabk,journey_stage,service; provider choice,planned,False,automatic
+itzxj6m,journey_stage,discovery; provider choice,,False,automatic
+itym4h4,journey_stage,provider choice,,False,automatic
+o9ub1ka,journey_stage,service; post-service; repeat need,unknown,False,automatic
+2778010d-499d-4c79-b6de-4f1c0811d4e8,service_category,AC servicing,aircon chemical wash and servicing,False,automatic
+4fe2268a-d514-48cd-88a3-2743add97365,service_category,unknown,,True,automatic
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,service_category,unknown,,True,automatic
+33168c78-63f7-4b65-a6de-70648fbed2fc,service_category,pest control,,False,automatic
+14815231009,service_category,AC servicing,AC services,False,automatic
+14728746706,service_category,salon; home cleaning; carpentry; plumbing; AC servicing,salon services; home cleaning; carpentry; plumbing,False,automatic
+14882146859,service_category,salon; unspecified household services,household work; salon services,False,automatic
+14752637346,service_category,bathroom cleaning,cleaning,False,automatic
+3290776,service_category,TV repair,TV repair,True,automatic
+3154208,service_category,salon; unspecified services,salon,False,automatic
+2622418,service_category,AC servicing; AC repair,window ac repair,False,automatic
+3522735,service_category,cleaning,,False,automatic
+UgzBhcwxS9Ve40u3Yul4AaABAg,service_category,bathroom cleaning,bathroom cleaning,True,automatic
+UgycPbRQvAmDCVyRVvh4AaABAg,service_category,home cleaning,,False,automatic
+UgzlevNAbAO2bcfNMKp4AaABAg,service_category,unknown,bathroom cleaning,False,automatic
+UgyTuzrgIJhMs1t3qr14AaABAg,service_category,unknown,,True,automatic
+itzkabk,service_category,bathroom cleaning; sofa cleaning; fan cleaning; salon; massage; washing machine repair; TV repair; carpentry; plumbing,bathroom cleaning; sofa cleaning; fan cleaning; beauty parlor service; massage; washing machine repairing; tv repairing; basic carpentry; plumbing,False,automatic
+itzxj6m,service_category,refrigerator repair; AC repair; washing machine repair,,False,automatic
+itym4h4,service_category,unknown,,True,automatic
+o9ub1ka,service_category,appliance repair,unknown,False,automatic
+2778010d-499d-4c79-b6de-4f1c0811d4e8,alternative_provider,unknown,,,human review required
+2778010d-499d-4c79-b6de-4f1c0811d4e8,annotation_notes,Explicit repeat service and satisfaction; provider booking channel and interval not independently verified. Filter cleaning advice is not evidence of another booking.,,,human review required
+2778010d-499d-4c79-b6de-4f1c0811d4e8,evidence_quote,"Repeat service from Biplob, and once again, I'm very satisfied with his work!",He was very thorough and meticulous with the aircon chemical wash and servicing.,,human review required
+2778010d-499d-4c79-b6de-4f1c0811d4e8,opportunity_theme,service quality and trust,,,human review required
+2778010d-499d-4c79-b6de-4f1c0811d4e8,repeat_barrier,unknown,,,human review required
+2778010d-499d-4c79-b6de-4f1c0811d4e8,repeat_driver,thorough service; technician professionalism,,,human review required
+4fe2268a-d514-48cd-88a3-2743add97365,alternative_provider,unknown,,,human review required
+4fe2268a-d514-48cd-88a3-2743add97365,annotation_notes,Personal evaluation implies a service interaction; future intention is not a completed repeat booking. Category and channel of future call are unknown.,,,human review required
+4fe2268a-d514-48cd-88a3-2743add97365,evidence_quote,Definitely I will call her again ☺️,Definitely I will call her again ☺️,,human review required
+4fe2268a-d514-48cd-88a3-2743add97365,opportunity_theme,professional trust and reuse intention,,,human review required
+4fe2268a-d514-48cd-88a3-2743add97365,repeat_barrier,unknown,,,human review required
+4fe2268a-d514-48cd-88a3-2743add97365,repeat_driver,positive experience; intention to reuse professional,,,human review required
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,alternative_provider,unknown,,,human review required
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,annotation_notes,"First session succeeded; second session repeatedly cancelled. Both sessions may have been arranged upfront, so a new post-anchor need is not established. No qualifying repeat completion reported; overall tone negative despite first successful session.",,,human review required
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,evidence_quote,The first session was successful but second session was unfortunately cancelled,I booked the second session another time and yet another time it was cancelled.,,human review required
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,opportunity_theme,booking reliability,,,human review required
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,repeat_barrier,repeated cancellations; last-minute notification,,,human review required
+4b2a88d4-46cf-423b-b464-b3574cd9cf74,repeat_driver,unknown,,,human review required
+33168c78-63f7-4b65-a6de-70648fbed2fc,alternative_provider,unknown,,,human review required
+33168c78-63f7-4b65-a6de-70648fbed2fc,annotation_notes,"Complaint and remediation concern the original unresolved issue. Not a new qualifying service need or repeat booking. Barrier is an expressed dissatisfaction, not proof of actual churn.",,,human review required
+33168c78-63f7-4b65-a6de-70648fbed2fc,evidence_quote,Pest control was done by UC and in a month again cockroaches appeared.,If this have to do then why do I chooses UC.,,human review required
+33168c78-63f7-4b65-a6de-70648fbed2fc,opportunity_theme,service durability and issue resolution,,,human review required
+33168c78-63f7-4b65-a6de-70648fbed2fc,repeat_barrier,recurring infestation; inadequate remediation,,,human review required
+33168c78-63f7-4b65-a6de-70648fbed2fc,repeat_driver,unknown,,,human review required
+14815231009,alternative_provider,unknown,,,human review required
+14815231009,annotation_notes,"Long-term repeated use implied by year-after-year services; no exact interval. AC company technicians are compared unfavourably, but personal use of that alternative is not established.",,,human review required
+14815231009,evidence_quote,I have been using urban company for AC services since last 5 year,I have been using urban company for AC services since last 5 year and trust me their services are improving year after year!!!,,human review required
+14815231009,opportunity_theme,service quality and trust,,,human review required
+14815231009,repeat_barrier,unknown,,,human review required
+14815231009,repeat_driver,skilled technicians; superior service quality,,,human review required
+14728746706,alternative_provider,unknown,,,human review required
+14728746706,annotation_notes,Multiple services explicitly used; order and intervals unknown. Negative AC incident did not establish churn; not a claim of specific 90-day return.,,,human review required
+14728746706,evidence_quote,I’ve been using Urban Company for quite some time now for a variety of services,I’ve been using Urban Company for quite some time now,,human review required
+14728746706,opportunity_theme,cross-category convenience,,,human review required
+14728746706,repeat_barrier,unknown,,,human review required
+14728746706,repeat_driver,convenience; multiple services in one app; reliable professionals,,,human review required
+14882146859,alternative_provider,unknown,,,human review required
+14882146859,annotation_notes,"Recommends UC conditionally; no explicit personal completed booking, so customer status, experience and repeat behaviour unknown.",,,human review required
+14882146859,evidence_quote,It’s a go to app if you don’t know local vendors and also for salon services.,Would recommend it to all.,,human review required
+14882146859,opportunity_theme,provider discovery and availability,,,human review required
+14882146859,repeat_barrier,unknown,,,human review required
+14882146859,repeat_driver,convenience when local vendors are unknown,,,human review required
+14752637346,alternative_provider,unknown,,,human review required
+14752637346,annotation_notes,"Prior use implied by loyal-customer account and praise of this service; new need expressed but no subsequent completed booking reported. Complaint is about availability, not quality of completed work.",,,human review required
+14752637346,evidence_quote,You’ll have removed Single Bathroom cleaning option from the app which is leaving me helpless and unable to get this service that I always raved about.,You’ll have removed Single Bathroom cleaning option from the app which is leaving me helpless and unable to get this service that I always raved about.,,human review required
+14752637346,opportunity_theme,service package fit and support,,,human review required
+14752637346,repeat_barrier,single-bathroom option unavailable; inaccessible human support,,,human review required
+14752637346,repeat_driver,preference for UC,,,human review required
+3290776,alternative_provider,unknown,,,human review required
+3290776,annotation_notes,"Second replacement concerns the original fault, so exclude as redo/warranty-related work. No distinct later booking or full 90-day history.",,,human review required
+3290776,evidence_quote,"On 11th june 2022, he replaced the speakers again.",The urban company charged me for replacement of speakers and other charges.,,human review required
+3290776,opportunity_theme,repair durability and warranty resolution,,,human review required
+3290776,repeat_barrier,recurrent fault; warranty expiry; delayed support,,,human review required
+3290776,repeat_driver,unknown,,,human review required
+3154208,alternative_provider,unknown,,,human review required
+3154208,annotation_notes,Prior services were reportedly good; later salon incident negative. Attempts after 6 February blocked as of 26 March (under 90 days). Historical completed repeat bookings are not clearly dated or individually described; do not assert no qualifying return over 90 days.,,,human review required
+3154208,evidence_quote,I was told that my account has been blocked since 6th feb.,There is no point in making the customer pay for annual membership if you do want to allow them to avail future services!,,human review required
+3154208,opportunity_theme,account access and booking friction,,,human review required
+3154208,repeat_barrier,account blocked; difficulty choosing professional; support inaccessible,,,human review required
+3154208,repeat_driver,unknown,,,human review required
+2622418,alternative_provider,unknown,"Hitachi, Samsung",,human review required
+2622418,annotation_notes,"Neighbour used Hitachi; reviewer recommends brands but does not report personally switching. Price comparisons are customer claims, not verified prices. Pricing changes are outside solution scope.",Customer unhappy with high price charged by Urban Company,,human review required
+2622418,evidence_quote,it’s way too expensive from any other service provider,it’s way too expensive from any other service provider as per my experience,,human review required
+2622418,opportunity_theme,price-value perception,,,human review required
+2622418,repeat_barrier,perceived high price; low perceived warranty value,,,human review required
+2622418,repeat_driver,unknown,,,human review required
+3522735,alternative_provider,unknown,,,human review required
+3522735,annotation_notes,"Explicit attempted purchase but no completed service reported, so customer status under completed-booking definition unknown. No anchor booking established.",,,human review required
+3522735,evidence_quote,"I had paid on 17th December 2024 for cleaning services, but there was no booking done on urban clap.","Nothing shows in the ""my order"" list.",,human review required
+3522735,opportunity_theme,payment and booking recovery,,,human review required
+3522735,repeat_barrier,payment deducted without booking; unresolved support,,,human review required
+3522735,repeat_driver,unknown,,,human review required
+UgzBhcwxS9Ve40u3Yul4AaABAg,alternative_provider,unknown,,,human review required
+UgzBhcwxS9Ve40u3Yul4AaABAg,annotation_notes,"Two service visits explicitly described; customer says they subsequently stopped calling UC. Whether visits were distinct paid bookings or redos and whether within 90 days are unknown; returned denotes reported repeated service, not a qualifying metric event.",,,human review required
+UgzBhcwxS9Ve40u3Yul4AaABAg,evidence_quote,I had called them 2 times they turned my new bathroom into old all my taps had become black.,they spoilt my new tap using chemicals,,human review required
+UgzBhcwxS9Ve40u3Yul4AaABAg,opportunity_theme,service quality and loss of trust,,,human review required
+UgzBhcwxS9Ve40u3Yul4AaABAg,repeat_barrier,damage to taps; repeated poor service,,,human review required
+UgzBhcwxS9Ve40u3Yul4AaABAg,repeat_driver,unknown,,,human review required
+UgycPbRQvAmDCVyRVvh4AaABAg,alternative_provider,DIY cleaning,,,human review required
+UgycPbRQvAmDCVyRVvh4AaABAg,annotation_notes,"Personal DIY behaviour is explicit; UC customer history and any decision to replace UC are not stated. Ongoing cleaning is indicated, not a later UC-related need.",,,human review required
+UgycPbRQvAmDCVyRVvh4AaABAg,evidence_quote,Some areas my home always clean as i do it myself,,,human review required
+UgycPbRQvAmDCVyRVvh4AaABAg,opportunity_theme,self-service substitution,,,human review required
+UgycPbRQvAmDCVyRVvh4AaABAg,repeat_barrier,unknown,,,human review required
+UgycPbRQvAmDCVyRVvh4AaABAg,repeat_driver,unknown,,,human review required
+UgzlevNAbAO2bcfNMKp4AaABAg,alternative_provider,unknown,,,human review required
+UgzlevNAbAO2bcfNMKp4AaABAg,annotation_notes,Habitual use explicitly stated; category cannot be inferred from video topic. No dates or exact completed bookings.,,,human review required
+UgzlevNAbAO2bcfNMKp4AaABAg,evidence_quote,"I always use urban company. In Kolkata, their service is excellent.",I always use urban company.,,human review required
+UgzlevNAbAO2bcfNMKp4AaABAg,opportunity_theme,service quality and trust,,,human review required
+UgzlevNAbAO2bcfNMKp4AaABAg,repeat_barrier,unknown,,,human review required
+UgzlevNAbAO2bcfNMKp4AaABAg,repeat_driver,excellent service,,,human review required
+UgyTuzrgIJhMs1t3qr14AaABAg,alternative_provider,unknown,,,human review required
+UgyTuzrgIJhMs1t3qr14AaABAg,annotation_notes,"Speaker identifies as UC partner, not speaking as customer; non-customer is a role label for this comment, not a claim that they never booked UC. Exclude from consumer insight counts.",,,human review required
+UgyTuzrgIJhMs1t3qr14AaABAg,evidence_quote,already uc pertner members from 2019,,,human review required
+UgyTuzrgIJhMs1t3qr14AaABAg,opportunity_theme,not applicable,,,human review required
+UgyTuzrgIJhMs1t3qr14AaABAg,repeat_barrier,unknown,,,human review required
+UgyTuzrgIJhMs1t3qr14AaABAg,repeat_driver,unknown,,,human review required
+itzkabk,alternative_provider,unknown,,,human review required
+itzkabk,annotation_notes,"Lists ratings of several services but does not explicitly state personal bookings or repeat history. Experience label describes reported evaluations, not verified firsthand use.",,,human review required
+itzkabk,evidence_quote,Plumbing - Good but expensive,"""Pehle Istemaal kare phir Vishwas kare""",,human review required
+itzkabk,opportunity_theme,category-dependent service quality,,,human review required
+itzkabk,repeat_barrier,perceived high plumbing price,,,human review required
+itzkabk,repeat_driver,unknown,,,human review required
+itzxj6m,alternative_provider,local repair technician,,,human review required
+itzxj6m,annotation_notes,"Positive toward local provider, not necessarily UC. Advertising prompted interest in trying UC; no UC booking completion stated. Low quote is an explicit reason for local preference, not proven UC repeat barrier.",,,human review required
+itzxj6m,evidence_quote,I always call the local fridge/ac/washing machine repair man. He gives the lowest quote.,,,human review required
+itzxj6m,opportunity_theme,local provider preference and affordability,,,human review required
+itzxj6m,repeat_barrier,unknown,,,human review required
+itzxj6m,repeat_driver,unknown,,,human review required
+itym4h4,alternative_provider,unknown,yes,,human review required
+itym4h4,annotation_notes,"Advice favouring local professionals and referrals over apps; actual personal provider usage or UC booking not stated. Negative stance toward apps, not an explicit service experience.",,,human review required
+itym4h4,evidence_quote,"Or just ask a few neighbors whom they call, to get their stuff in order. Word of mouth >>> apps in India",Word of mouth >>> apps in India,,human review required
+itym4h4,opportunity_theme,local referrals and perceived value,,,human review required
+itym4h4,repeat_barrier,unknown,,,human review required
+itym4h4,repeat_driver,unknown,,,human review required
+o9ub1ka,alternative_provider,unknown,,,human review required
+o9ub1ka,annotation_notes,Long-term repeated use is implied. Recommends authorized service centres but does not explicitly say they switched. Part authenticity allegations are customer-reported; no 90-day interval.,"Customer has been using UC for 4 years, but had a negative experience with a repair service",,human review required
+o9ub1ka,evidence_quote,I have been using urban company (UC) service from nearly 4 years,"if you have booked a service that involves replacement of some part, then your chances of being cheated is very high",,human review required
+o9ub1ka,opportunity_theme,repair transparency and trust,,,human review required
+o9ub1ka,repeat_barrier,concern over spare-part authenticity; lack of invoices,,,human review required
+o9ub1ka,repeat_driver,unknown,,,human review required

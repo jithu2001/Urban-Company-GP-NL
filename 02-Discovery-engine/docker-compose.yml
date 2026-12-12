@@ -7,8 +7,10 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      DEFAULT_PROVIDER: ${DEFAULT_PROVIDER:-gemini}
-      DEFAULT_MODEL: ${DEFAULT_MODEL:-gemini-2.5-flash}
+      DEFAULT_PROVIDER: ${DEFAULT_PROVIDER:-ollama}
+      DEFAULT_MODEL: ${DEFAULT_MODEL:-llama3.1:8b}
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-600}
       SESSION_ANALYSIS_LIMIT: ${SESSION_ANALYSIS_LIMIT:-50}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
       MAX_UPLOAD_ROWS: ${MAX_UPLOAD_ROWS:-10000}
@@ -16,6 +18,8 @@ services:
     volumes:
       - discovery-storage:/app/storage
       - ./golden_set_labeled.csv:/app/golden_set_labeled.csv:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
 volumes:
   discovery-storage:

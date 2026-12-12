@@ -9,8 +9,9 @@ MULTI_FIELDS = {'service_category','journey_stage'}
 CATEGORICAL_FIELDS = {'uc_customer_status','sentiment','service_experience','need_type','subsequent_service_need','repeat_booking_status','repeat_within_90_days'}
 FREE_FIELDS = set(LABEL_FIELDS) - CATEGORICAL_FIELDS - MULTI_FIELDS
 RELEVANT = {'uc_customer_experience','general_household_behaviour','alternative_provider_experience','potential_customer_discussion'}
-PROMPT_VERSION = 'extraction_v1'
-THEME_VERSION = 'themes_v1'
+PROMPT_VERSION = 'extraction_v3'
+EVIDENCE_VERSION = 'evidence_review_v1'
+THEME_VERSION = 'themes_v3'
 STAGES = ['subsequent need','need recognition','decision to address','UC consideration','UC selection','qualifying completion','unknown']
 SCHEMA_DESCRIPTIONS = {
 'review_id':('Unique feedback identifier','example-001',True), 'source':('Platform name','playstore',True),

@@ -33,7 +33,7 @@ def evaluate(references,predictions):
         pairs=[]
         for ref in references:
             pred=lookup.get(ref['review_id'])
-            if pred is None: continue
+            if pred is None or pred.get('language_decision') in ('other_or_mixed','uncertain') or pred.get('service_scope_decision') in ('instahelp','uncertain'): continue
             expected=ref.get(field,''); actual=pred.get(field,'')
             pairs.append((expected,actual))
             details.append({'review_id':ref['review_id'],'field':field,'reference':expected,
@@ -43,8 +43,54 @@ def evaluate(references,predictions):
         matrices[field]=dict(Counter((norm(a),norm(b)) for a,b in pairs)) if field in CATEGORICAL_FIELDS else {}
     for ref in references:
         pred=lookup.get(ref['review_id'])
-        if not pred: continue
+        if not pred or pred.get('language_decision') in ('other_or_mixed','uncertain') or pred.get('service_scope_decision') in ('instahelp','uncertain'): continue
         for field in sorted(set(LABEL_FIELDS)-CATEGORICAL_FIELDS-MULTI_FIELDS):
             details.append({'review_id':ref['review_id'],'field':field,'reference':ref.get(field,''),
                             'prediction':pred.get(field,''),'agreement':'','assessment':'human review required'})
     return details, distributions, matrices
+
+
+def evaluate_observation_quotes(references,predictions):
+    """Reference quote overlap is measurable; semantic correctness needs human labels."""
+    lookup={r['review_id']:r for r in predictions}
+    out=[]
+    for ref in references:
+        pred=lookup.get(ref['review_id'])
+        if not pred or pred.get('language_decision') in ('other_or_mixed','uncertain') or pred.get('service_scope_decision') in ('instahelp','uncertain'): continue
+        observations=pred.get('observations',[])
+        quote=ref.get('evidence_quote','')
+        out.append({'review_id':ref['review_id'],'reference_quote':quote,
+                    'reference_quote_found_in_observations':bool(quote and any(quote==o.get('quote') for o in observations)),
+                    'observations':len(observations),
+                    'exact_quotes':sum(bool(o.get('exact_quote')) for o in observations),
+                    'ai_supported':sum(o.get('semantic_status')=='supported' for o in observations),
+                    'human_semantic_accuracy':'not measured: no observation-level reference labels'})
+    return out
+
+
+def classification_metrics(references,predictions,fields=None):
+    """Per-class metrics only for fields that actually have reference labels."""
+    lookup={p['review_id']:p for p in predictions if p.get('language_decision') not in ('other_or_mixed','uncertain') and p.get('service_scope_decision') not in ('instahelp','uncertain')}
+    output=[]
+    for field in sorted(fields or CATEGORICAL_FIELDS):
+        pairs=[(norm(r.get(field,'')),norm(lookup[r['review_id']].get(field,''))) for r in references
+               if r.get('review_id') in lookup and str(r.get(field,'')).strip()]
+        labels=sorted({v for a,b in pairs for v in (a,b) if v})
+        for label in labels:
+            tp=sum(a==label and b==label for a,b in pairs)
+            fp=sum(a!=label and b==label for a,b in pairs)
+            fn=sum(a==label and b!=label for a,b in pairs)
+            output.append({'field':field,'class':label,'reference_count':tp+fn,'predicted_count':tp+fp,
+                           'true_positives':tp,'false_positives':fp,'false_negatives':fn,'entries_compared':len(pairs),
+                           'precision':round(tp/(tp+fp),3) if tp+fp else None,
+                           'recall':round(tp/(tp+fn),3) if tp+fn else None,
+                           'f1':round(2*tp/(2*tp+fp+fn),3) if 2*tp+fp+fn else None})
+    return output
+
+
+def evidence_validity(predictions):
+    obs=[(r,o) for r in predictions for o in r.get('observations',[])]
+    return {'entries_compared':len(predictions),'observation_count':len(obs),
+            'exact_quote_count':sum(bool(o.get('quote') and o['quote'] in r.get('review_text','')) for r,o in obs),
+            'ai_supported_count':sum(o.get('semantic_status')=='supported' and bool(o.get('quote') and o['quote'] in r.get('review_text','')) for r,o in obs),
+            'human_semantic_accuracy':'not measurable without observation-level reference labels'}

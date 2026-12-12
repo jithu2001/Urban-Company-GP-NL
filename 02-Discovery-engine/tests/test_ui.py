@@ -8,6 +8,8 @@ def app_test(monkeypatch, tmp_path):
     import providers.client
     monkeypatch.setattr(engine.storage, 'ROOT', tmp_path)
     monkeypatch.setattr(providers.client, 'get_key', lambda *args, **kwargs: '')
+    monkeypatch.setenv('DEFAULT_PROVIDER','gemini')
+    monkeypatch.setenv('DEFAULT_MODEL','gemini-2.5-flash')
     return AppTest.from_file(Path(__file__).resolve().parents[1] / 'app.py', default_timeout=30).run()
 
 
@@ -62,23 +64,32 @@ def test_guided_analysis_and_discovery_with_mock_ai(monkeypatch,tmp_path):
     from engine.schemas import Extraction
     monkeypatch.setattr(engine.storage,'ROOT',tmp_path)
     monkeypatch.setattr(providers.client,'get_key',lambda *args,**kwargs:'test-key')
+    monkeypatch.setenv('DEFAULT_PROVIDER','gemini')
+    monkeypatch.setenv('DEFAULT_MODEL','gemini-2.5-flash')
 
     def fake_process(store,rows,provider,model,batch_size,session_limit,secrets=None,callback=None,**kwargs):
         for row in rows:
             result=Extraction.model_validate({'review_id':row['review_id'],
                 'relevance_groups':['uc_customer_experience'],'sentiment':'positive',
                 'evidence_quote':row['review_text'],'confidence':'high','evidence_type':'direct statement'})
-            store.put_cache(cache_key(row,provider,model),validate_evidence(result.model_dump(),row),{})
+            item=validate_evidence(result.model_dump(),row)
+            item.update({'eligibility':'eligible_customer','eligibility_reason':'test','respondent_type':'customer','language_decision':'english','service_scope_decision':'in_scope',
+                'observations':[{'observation_id':'obs_'+row['review_id'],'statement':row['review_text'],
+                    'quote':row['review_text'],'exact_quote':True,'semantic_status':'supported'}]})
+            store.put_cache(cache_key(row,provider,model),item,{})
         return {'cached':0,'success':len(rows),'failed':0,'input_tokens':0,'output_tokens':0,
                 'pending':0,'remaining_allowance':session_limit-len(rows)}
 
     def fake_discovery(rows,provider,model,**kwargs):
-        return ([{'name':'Trust in service','description':'Customers mention reliable work.',
+        return ([{'theme_id':'theme_1','supporting_observation_ids':['obs_'+rows[0]['review_id']],'contradicting_observation_ids':[], 'name':'Trust in service','description':'Customers mention reliable work.',
                   'root_cause_hypothesis':'Needs validation','segment':'Not specified','metric_stage':'UC selection',
                   'supporting_ids':[rows[0]['review_id']],'contradicting_ids':[],
                   'customer_side_addressable':'unknown','potential_user_impact':'unknown',
                   'potential_business_impact':'unknown','research_questions':['What builds trust?'],
-                  'out_of_scope':False}],{})
+                  'out_of_scope':False},
+                 {'theme_id':'theme_2','name':'Reliable service','description':'Customers mention reliability.',
+                  'supporting_observation_ids':['obs_'+rows[1]['review_id']],'contradicting_observation_ids':[],
+                  'metric_stage':'unknown','customer_side_addressable':'unknown','research_questions':[]}],{})
 
     monkeypatch.setattr(engine.analysis,'process',fake_process)
     monkeypatch.setattr(engine.discovery,'generate_themes',fake_discovery)
@@ -88,13 +99,19 @@ def test_guided_analysis_and_discovery_with_mock_ai(monkeypatch,tmp_path):
     button(app,'Continue to analysis').click().run()
     button(app,'Analyze feedback').click().run()
     assert not app.exception
-    assert any(x.label=='Newly analyzed' and x.value=='3' for x in app.metric)
+    assert any(x.label=='English entries in sample' and x.value=='3 / 3' for x in app.metric)
     button(app,'Explore insights').click().run()
     assert app.sidebar.radio[0].value=='Discovery Insights' and not app.exception
     app.sidebar.radio[0].set_value('Business Metric and Opportunities').run()
     button(app,'Discover themes').click().run()
     assert not app.exception
     assert any('Trust in service' in x.label for x in app.expander)
+    next(x for x in app.selectbox if x.label=='Decision').set_value('approved').run()
+    button(app,'Save theme decision').click().run()
+    assert not app.exception and any('approved' in x.label for x in app.expander)
+    button(app,'Merge selected themes').click().run()
+    assert not app.exception
+    assert sum(' · pending' in x.label for x in app.expander)==1
     app.sidebar.radio[0].set_value('Evidence Explorer').run()
     assert not app.exception
     assert any('AI interpretation' in x.value for x in app.markdown)
@@ -132,6 +149,8 @@ def test_golden_set_explains_field_level_agreement(monkeypatch,tmp_path):
     from engine.schemas import Extraction
     monkeypatch.setattr(engine.storage,'ROOT',tmp_path)
     monkeypatch.setattr(providers.client,'get_key',lambda *args,**kwargs:'test-key')
+    monkeypatch.setenv('DEFAULT_PROVIDER','gemini')
+    monkeypatch.setenv('DEFAULT_MODEL','gemini-2.5-flash')
     reference={**dict.fromkeys(RAW_FIELDS+LABEL_FIELDS,''),'review_id':'case1','source':'playstore',
                'review_text':'The cleaner arrived on time.','sentiment':'positive'}
     class GoldenUpload:
@@ -143,7 +162,11 @@ def test_golden_set_explains_field_level_agreement(monkeypatch,tmp_path):
         for row in rows:
             result=Extraction.model_validate({'review_id':row['review_id'],
                  'relevance_groups':['uc_customer_experience'],'sentiment':'positive','evidence_quote':row['review_text']})
-            store.put_cache(cache_key(row,provider,model),validate_evidence(result.model_dump(),row),{})
+            item=validate_evidence(result.model_dump(),row)
+            item.update({'eligibility':'eligible_customer','eligibility_reason':'test','respondent_type':'customer','language_decision':'english','service_scope_decision':'in_scope',
+                'observations':[{'observation_id':'obs_'+row['review_id'],'statement':row['review_text'],
+                    'quote':row['review_text'],'exact_quote':True,'semantic_status':'supported'}]})
+            store.put_cache(cache_key(row,provider,model),item,{})
         return {'cached':0,'success':len(rows),'failed':0,'input_tokens':0,'output_tokens':0,'pending':0,'remaining_allowance':session_limit-len(rows)}
     monkeypatch.setattr(engine.analysis,'process',fake_process)
     app=AppTest.from_file(Path(__file__).resolve().parents[1] / 'app.py',default_timeout=30).run()
@@ -279,3 +302,25 @@ def test_invalid_golden_upload_preserves_previous_custom_selection(monkeypatch,t
     assert any('current selection has not changed' in x.value for x in app.error)
     assert app.session_state['selected_golden_set']['rows'][0]['review_id']=='custom1'
     assert any('valid.csv (uploaded for this session)' in x.value for x in app.info)
+
+
+def test_local_model_is_usable_without_a_key(monkeypatch,tmp_path):
+    import engine.config
+    import engine.storage
+    import providers.client
+    project=tmp_path/'project'
+    project.mkdir()
+    (project/'.env').write_text('DEFAULT_PROVIDER=ollama\nDEFAULT_MODEL=llama3.1:8b\n')
+    monkeypatch.setattr(engine.config,'ROOT',project)
+    monkeypatch.setattr(engine.storage,'ROOT',tmp_path)
+    monkeypatch.setattr(providers.client,'provider_status',lambda provider,model,secrets=None: (True,''))
+    monkeypatch.delenv('DEFAULT_PROVIDER',raising=False)
+    monkeypatch.delenv('DEFAULT_MODEL',raising=False)
+    app=AppTest.from_file(Path(__file__).resolve().parents[1] / 'app.py',default_timeout=30).run()
+    button(app,'Get started with your data').click().run()
+    button(app,'Load example reviews').click().run()
+    button(app,'Continue to analysis').click().run()
+    assert not app.exception and not button(app,'Analyze feedback').disabled
+    assert app.session_state['provider']=='ollama' and app.session_state['model']=='llama3.1:8b'
+    assert any('without an API key' in x.value for x in app.caption)
+    assert next(x for x in app.slider if x.label=='Reviews per AI request').value==1

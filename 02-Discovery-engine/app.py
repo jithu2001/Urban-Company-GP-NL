@@ -11,25 +11,34 @@ from datetime import datetime, timezone
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from dotenv import load_dotenv
 from pydantic import ValidationError
 
 from engine.config import (ROOT, RAW_FIELDS, LABEL_FIELDS, CATEGORICAL_FIELDS, MULTI_FIELDS,
                            SCHEMA_DESCRIPTIONS, PROMPT_VERSION, THEME_VERSION, STAGES, integer_env)
 from engine.ingestion import parse_files, deduplicate, csv_bytes, redact
 from engine.storage import Store
-from engine.analysis import process, results_for, is_relevant, retention_evidence
-from engine.discovery import generate_themes, score_themes, source_theme_counts, snapshot_hash, WEIGHTS
-from engine.evaluation import read_golden, evaluate
+from engine.analysis import process, results_for, is_relevant, retention_evidence, theme_eligible
+from engine.discovery import generate_themes, score_themes, source_theme_counts, snapshot_hash, observation_index, WEIGHTS
+from engine.opportunities import (apply_theme_reviews, theme_export, opportunities, excluded_feedback, THEME_FIELDS, OPPORTUNITY_FIELDS, EXCLUDED_FIELDS)
+from engine.evaluation import read_golden, evaluate, evaluate_observation_quotes
+from engine.language import LANGUAGE_VERSION
+from engine.scope import SCOPE_VERSION
+from engine.sampling import process_english_target
 from engine.metrics import distribution, unknown_rates
 from engine.report import evidence_log, as_html
-from providers.client import ProviderError, get_key
+from providers.client import ProviderError, provider_status
 from ui.components import apply_theme, brand, page_heading, section, hero, step, note, sidebar_status
 
 st.set_page_config(page_title='Urban Company — AI Discovery Engine', page_icon='🔎', layout='wide')
 apply_theme()
+load_dotenv(ROOT / '.env', override=False)
+MODEL_DEFAULTS={'ollama':'llama3.1:8b','gemini':'gemini-2.5-flash','openai':'gpt-4o-mini','anthropic':'claude-3-5-haiku-latest'}
 if 'owner' not in st.session_state: st.session_state.owner=uuid.uuid4().hex
-if 'provider' not in st.session_state: st.session_state.provider=os.getenv('DEFAULT_PROVIDER','gemini')
-if 'model' not in st.session_state: st.session_state.model=os.getenv('DEFAULT_MODEL','gemini-2.5-flash')
+if 'provider' not in st.session_state: st.session_state.provider=os.getenv('DEFAULT_PROVIDER','ollama')
+if 'model' not in st.session_state: st.session_state.model=os.getenv('DEFAULT_MODEL') or MODEL_DEFAULTS.get(st.session_state.provider,MODEL_DEFAULTS['ollama'])
+if st.session_state.get('analysis_summary') and 'target' not in st.session_state.analysis_summary:
+    st.session_state.pop('analysis_summary',None)
 store=Store(st.session_state.owner)
 records=store.records()
 excluded=store.excluded()
@@ -41,9 +50,16 @@ raw_meta=store.get_metadata('upload_counts',{})
 raw_count=raw_meta.get('raw',len(records)+len(excluded))
 valid_count=raw_meta.get('valid',len(records)+len(excluded))
 last_eval=store.get_metadata('last_eval',None)
+if last_eval and (last_eval.get('language_policy')!=LANGUAGE_VERSION or last_eval.get('scope_policy')!=SCOPE_VERSION): last_eval=None
 stored_theme=store.latest_themes()
-theme_fresh=bool(stored_theme and stored_theme.get('snapshot')==snapshot_hash(results,provider,model))
-themes=score_themes(stored_theme.get('themes',[]),results) if theme_fresh else []
+snapshot=snapshot_hash(results,provider,model)
+theme_fresh=bool(stored_theme and stored_theme.get('snapshot')==snapshot)
+reviewed_themes=apply_theme_reviews(stored_theme.get('themes',[]),store.theme_reviews(snapshot),store.theme_merges(snapshot)) if theme_fresh else []
+themes=score_themes(reviewed_themes,results) if theme_fresh else []
+eligible=[r for r in results if theme_eligible(r)]
+exclusions=excluded_feedback(excluded,store.get_metadata('all_upload_errors',store.get_metadata('upload_errors',[])),results,stored_theme.get('usage',{}).get('theme_link_exclusions',[]) if theme_fresh else [])
+feedback_exclusions=[r for r in exclusions if r.get('exclusion_scope')!='theme evidence link']
+opportunity_rows=opportunities(themes,results)
 max_rows=integer_env('MAX_UPLOAD_ROWS',10000)
 max_bytes=integer_env('MAX_UPLOAD_MB',10)*1024*1024
 session_limit=integer_env('SESSION_ANALYSIS_LIMIT',50)
@@ -64,6 +80,7 @@ def load_files(items,mode):
     files=[(item.name,item.getvalue()) for item in items]
     old_raw=raw_count if mode=='Append' else 0
     old_valid=valid_count if mode=='Append' else 0
+    old_errors=store.get_metadata('all_upload_errors',store.get_metadata('upload_errors',[])) if mode=='Append' else []
     parsed, errors, raw = parse_files(files,max_bytes,max_rows)
     if not parsed:
         st.error('No valid feedback was found. Check the file and try again; your current dataset has not been changed.')
@@ -81,6 +98,7 @@ def load_files(items,mode):
     raw_sources.update(e['source'] for e in errors if e.get('source'))
     store.set_metadata('raw_sources',dict(raw_sources))
     store.set_metadata('upload_errors',errors)
+    store.set_metadata('all_upload_errors',old_errors+errors)
     st.session_state.last_upload={'accepted':len(unique)-(len(records) if mode=='Append' else 0),'rejected':len(errors),'duplicate':len(dupes),'raw':raw}
     st.session_state.pop('analysis_summary',None)
     st.session_state.pop('theme_last_run',None)
@@ -124,7 +142,7 @@ def synthetic():
 
 def status_panel():
     counts=Counter(x['status'] for x in store.attempts())
-    st.caption(f"Session allowance: {max(0,session_limit-store.get_metadata('analysis_spent',0))} / {session_limit} review attempts remaining. Failed attempts count; cached results do not. Provider request limit is server-wide.")
+    st.caption(f"Session allowance: {max(0,session_limit-store.get_metadata('analysis_spent',0))} / {session_limit} review attempts remaining. Failed attempts count; cached results do not.")
     if counts: st.caption(f"Attempts: {counts.get('success',0)} successful, {counts.get('failed',0)} failed. Started records are retried when analysis resumes.")
 
 pages=['Overview','Data Upload','Analysis Workspace','Discovery Insights','Business Metric and Opportunities','Evidence Explorer','Golden Set Evaluation','AI Evidence Log','How It Works']
@@ -199,8 +217,13 @@ if page=='Overview':
         a,b,c,d=st.columns(4)
         a.metric('Feedback uploaded',f'{raw_count:,}',help='Rows read from the uploaded files, before cleaning.')
         b.metric('Unique feedback',f'{len(records):,}',help='Valid feedback remaining after duplicate checks.')
-        c.metric('Reviews analyzed',f'{len(results):,}',help='Entries processed by the currently selected provider and model.')
-        d.metric('Relevant feedback',f'{len(relevant):,}',help='Analyzed entries identified as relevant; this includes some non-customer discussions.')
+        c.metric('Entries screened',f"{sum(r.get('analysis_version')==PROMPT_VERSION for r in results):,}",help='Entries screened under the current language and service-scope rules, including exclusions.')
+        d.metric('Relevant feedback',f'{len(relevant):,}',help='Potentially relevant analyzed feedback, including entries needing review.')
+        a,b,c=st.columns(3)
+        a.metric('Eligible for themes',len(eligible),help='Customer or prospective feedback with an exact quote and an AI-supported observation.')
+        b.metric('Excluded or needs review',len(feedback_exclusions),help='Duplicate and invalid rows plus analyzed entries not eligible for themes.')
+        c.metric('Not yet screened',len(records)-sum(r.get('analysis_version')==PROMPT_VERSION for r in results))
+        st.caption('Eligibility is determined by fallible AI checks. Ambiguous entries remain available in the evidence library.')
         a,b,c=st.columns(3)
         a.metric('Repeat-related evidence',f"{sum(retention_evidence(r) for r in relevant):,}",help='Relevant feedback with a matching quote and a possible repeat-related need, behavior, driver or barrier. This is not a count of repeat bookings.')
         b.metric('Themes discovered',f'{len(themes):,}',help='Patterns generated from the current analysis and its supporting quotes.')
@@ -230,7 +253,7 @@ if page=='Overview':
             st.caption('Relevance is determined after analysis. Not every uploaded entry has necessarily been analyzed.')
         section('Opportunities to explore', 'Themes are prompts for research, supported by the feedback you have analyzed.', 'DISCOVERY')
         if themes:
-            table([{'Opportunity':t['name'],'Supporting entries':t['supporting_count'],'Relevant analyzed entries':t['denominator'],'Evidence in sample':f"{t['evidence_percent']}%",'Priority':f"{t['priority_score']}/100",'Out of scope':'Yes' if t['out_of_scope'] else 'No'} for t in themes[:5]])
+            table([{'Theme':t['name'],'Supporting entries':t['supporting_count'],'Total Entries':t['denominator'],'Evidence in sample':f"{t['evidence_percent']}%",'Review':t.get('review_status','pending')} for t in themes[:5]])
             st.button('View all opportunities  →',on_click=navigate,args=('Business Metric and Opportunities',))
         else:
             note('No themes yet.', 'After analyzing feedback, use Discover opportunities to group the evidence into possible patterns.')
@@ -272,7 +295,11 @@ elif page=='Data Upload':
         if excluded:
             with st.expander(f'Review excluded duplicates ({len(excluded):,})'):
                 st.caption('Exact and possible near-duplicates are excluded so repeated text does not dominate the analysis. Review the reasons before drawing conclusions.')
-                table(excluded[:100]); download('Download excluded feedback',excluded,'excluded_feedback.csv')
+                table(excluded[:100])
+        if exclusions:
+            with st.expander('All exclusions and reasons'):
+                table(exclusions)
+                download('Download all excluded feedback',exclusions,'excluded_feedback.csv',EXCLUDED_FIELDS,key='upload_exclusions')
     section('Need a little help getting started?', 'Use a template, check the required columns or explore a small practice dataset.', 'HELP & EXAMPLES')
     with st.expander('See the CSV format and download a template'):
         st.write('Every row needs **review_id**, **source** and **review_text**. Other columns are optional.')
@@ -294,7 +321,7 @@ elif page=='Data Upload':
             unique,dupes=deduplicate(parsed); store.replace(unique,dupes)
             store.set_metadata('upload_counts',{'raw':n,'valid':len(parsed)})
             store.set_metadata('raw_sources',dict(Counter(r['source'] for r in parsed)))
-            store.set_metadata('upload_errors',errors); st.session_state.last_upload={'accepted':len(unique),'rejected':len(errors),'duplicate':len(dupes),'raw':n}
+            store.set_metadata('upload_errors',errors); store.set_metadata('all_upload_errors',errors); st.session_state.last_upload={'accepted':len(unique),'rejected':len(errors),'duplicate':len(dupes),'raw':n}
             st.session_state.pop('analysis_summary',None); st.session_state.pop('theme_last_run',None); st.rerun()
 
 elif page=='Analysis Workspace':
@@ -305,56 +332,79 @@ elif page=='Analysis Workspace':
         st.button('Go to data upload  →',type='primary',on_click=navigate,args=('Data Upload',))
     else:
         section('Choose your sample', f'You have {len(records):,} unique feedback entries ready to explore.', 'STEP 02')
+        note('English-only analysis', 'Feedback is screened first. Non-English, Hinglish and mixed-language entries are held out; unclear language is held out for review. Language detection can make mistakes.')
+        note('Service scope', 'InstaHelp, the quick-service housekeeping product, is held out of analysis. Feedback with unclear service scope is held for review. Other housekeeping services remain eligible.')
         note('A good place to start:', 'Analyze a small random sample first, then read the evidence before drawing conclusions.')
         st.write('')
         left,right=st.columns([1,1])
         with left:
-            count=st.number_input('How many entries should we consider?',min_value=1,max_value=max(1,len(records)),
+            count=st.number_input('How many in-scope English entries would you like to analyze?',min_value=1,max_value=max(1,len(records)),
                                   value=min(len(records),session_limit,30),step=1,
-                                  help='The actual number processed depends on cached results and your remaining session allowance.')
+                                  help='The engine checks more feedback as needed until it finds this many English entries outside InstaHelp. Previously saved in-scope English results count toward the target.')
         with right:
-            selection=st.radio('How should entries be selected?',['Random sample','First N'],horizontal=True,
-                               help='A random sample can reduce ordering bias. First N follows the order of the uploaded dataset.')
+            legacy_ids={r['review_id'] for r in results if r.get('analysis_version')!=PROMPT_VERSION}
+            selection_options=['Random sample','First N']+(['Previously analyzed entries'] if legacy_ids else [])
+            selection=st.radio('How should entries be selected?',selection_options,horizontal=True,
+                               help='A random sample can reduce ordering bias. Previously analyzed entries upgrades saved results to the current checks.')
         with st.expander('Model and advanced settings'):
             col1,col2=st.columns(2)
-            p=col1.selectbox('AI provider',['gemini','openai','anthropic'],index=['gemini','openai','anthropic'].index(provider) if provider in ['gemini','openai','anthropic'] else 0)
-            defaults={'gemini':'gemini-2.5-flash','openai':'gpt-4o-mini','anthropic':'claude-3-5-haiku-latest'}
-            if p!=provider: st.session_state.provider=p; st.session_state.model=defaults[p]; st.rerun()
+            providers=['ollama','gemini','openai','anthropic']
+            p=col1.selectbox('AI provider',providers,index=providers.index(provider) if provider in providers else 0,
+                             format_func=lambda name: 'Ollama (free, local)' if name=='ollama' else name.title())
+            if p!=provider: st.session_state.provider=p; st.session_state.model=MODEL_DEFAULTS[p]; st.rerun()
             m=col2.text_input('Model',value=model)
             if m!=model: st.session_state.model=m; st.rerun()
-            batch=st.slider('Reviews per AI request',1,10,5,help='This controls batch size, not the total number of reviews analyzed.')
+            batch=st.slider('Reviews per AI request',1,10,1 if provider=='ollama' else 5,help='Local models are more reliable with one review per request. This controls batch size, not the total number analyzed.')
             seed=st.number_input('Random sample seed',value=42,step=1,disabled=selection!='Random sample',
                                  help='The same seed and dataset select the same sample again.')
+            retry_uncertain=st.checkbox('Retry entries awaiting manual review',help='Re-run selected saved entries that need review, including uncertain language. Each retry uses an attempt; existing results are kept if it fails.')
             st.caption(f'Provider: {p} · Model: {m} · Prompt: {PROMPT_VERSION}')
-        configured=bool(get_key(provider,safe_secrets()))
+        configured,provider_message=provider_status(provider,model,safe_secrets())
         remaining=max(0,session_limit-store.get_metadata('analysis_spent',0))
         st.caption(f'{remaining:,} of {session_limit:,} review attempts remain in this session. Failed attempts count; previously saved results do not.')
+        st.caption('Finding your requested number may require screening more entries. Each new screening uses an attempt, including feedback held out for language or service scope.')
+        legacy=sum(r.get('analysis_version')!=PROMPT_VERSION for r in results)
+        if legacy: st.warning(f'{legacy} previous results need re-analysis for the English and InstaHelp screens. Select those entries again; saved feedback is preserved.')
         if not configured:
-            st.warning(f'The server has no {provider.title()} key configured. Ask the workspace operator to configure it before starting analysis.')
+            st.warning(provider_message)
         else:
-            st.caption('The selected provider receives privacy-masked review text for analysis. Masking may not remove all personal information.')
+            if provider=='ollama': st.caption('Ollama runs this model locally without an API key or per-review API charges. The first run may take longer while the model loads.')
+            else: st.caption('The selected provider receives privacy-masked review text for analysis. Masking may not remove all personal information.')
         if st.button('Analyze feedback  →',type='primary',disabled=not configured):
-            chosen=records[:int(count)] if selection=='First N' else frame(records).sample(n=min(int(count),len(records)),random_state=int(seed)).to_dict('records')
+            if selection=='First N': chosen=records
+            elif selection=='Previously analyzed entries': chosen=[r for r in records if r['review_id'] in legacy_ids]
+            else: chosen=frame(records).sample(frac=1,random_state=int(seed)).to_dict('records')
             progress=st.progress(0,text='Preparing your analysis')
-            def update(summary,done,total): progress.progress(done/max(total,1),text=f"Reviewed {done} of {total} entries · {summary['success']} saved · {summary['failed']} failed")
-            summary=process(store,chosen,provider,model,int(batch),session_limit,safe_secrets(),callback=update)
-            progress.progress(1.0,text='Analysis run finished')
+            def update(summary,done,total): progress.progress(done/max(total,1),text=f"In-scope English entries: {done} of {total} · {summary['examined']} checked · {summary['held_out_language']} held out for language · {summary['held_out_scope']} held out for scope")
+            summary=process_english_target(store,chosen,int(count),provider,model,int(batch),session_limit,safe_secrets(),callback=update,retry_uncertain=retry_uncertain)
+            progress.progress(min(1.0,summary['english_found']/max(summary['target'],1)),text=f"Found {summary['english_found']} of {summary['target']} requested English entries")
             st.session_state.analysis_summary=summary
             st.session_state.analysis_summary_context=(provider,model)
             st.rerun()
         if st.session_state.get('analysis_summary') and st.session_state.get('analysis_summary_context')==(provider,model):
             s=st.session_state.analysis_summary
             section('Latest run', 'Saved results can be reused when you resume with the same model.', 'ANALYSIS STATUS')
-            a,b,c=st.columns(3)
-            a.metric('Newly analyzed',s['success'])
-            b.metric('Already saved',s['cached'])
+            a,b,c,d,e=st.columns(5)
+            a.metric('English entries in sample',f"{s['english_found']} / {s['target']}")
+            b.metric('Already saved in sample',s['cached_english'])
             c.metric('Failed',s['failed'])
-            if s['pending']: st.warning(f"{s['pending']} selected entries still have no saved result. Check the log or remaining allowance before trying again.")
-            try:
-                inp=float(os.environ['INPUT_PRICE_PER_MILLION']); out=float(os.environ['OUTPUT_PRICE_PER_MILLION'])
-                st.caption(f"Estimated last-run cost: ${(s['input_tokens']*inp+s['output_tokens']*out)/1_000_000:.6f} USD using the server’s configured prices.")
-            except (KeyError,ValueError):
-                st.caption('An estimated cost appears when the server operator configures model prices.')
+            d.metric('Held out by language',s['held_out_language'])
+            e.metric('Held out by service scope',s.get('held_out_scope',0))
+            st.caption(f"Checked {s['examined']} feedback entries; {s['new_english']} English entries were newly analyzed. English entries can still be irrelevant or require evidence review.")
+            st.caption('Previously analyzed feedback outside this sample remains in the workspace and can also appear in insights and themes.')
+            if s['pending']:
+                why={'source_exhausted':'No more entries were available in this selection.',
+                     'allowance_exhausted':'The session attempt allowance ran out.',
+                     'repeated_failures':'Several AI requests failed; check the processing log before trying again.'}.get(s['stop_reason'],'Analysis stopped before reaching the target.')
+                st.warning(f"Found {s['english_found']} of {s['target']} requested English entries. {why}")
+            if provider=='ollama':
+                st.caption('Local Ollama inference has no per-review API charge.')
+            else:
+                try:
+                    inp=float(os.environ['INPUT_PRICE_PER_MILLION']); out=float(os.environ['OUTPUT_PRICE_PER_MILLION'])
+                    st.caption(f"Estimated last-run cost: ${(s['input_tokens']*inp+s['output_tokens']*out)/1_000_000:.6f} USD using the server’s configured prices.")
+                except (KeyError,ValueError):
+                    st.caption('An estimated cost appears when the server operator configures model prices.')
             with st.expander('Technical details and token use'):
                 st.json(s)
         attempts=store.attempts()
@@ -425,71 +475,86 @@ elif page=='Discovery Insights':
             st.button('Read individual evidence  →',on_click=navigate,args=('Evidence Explorer',))
 
 elif page=='Business Metric and Opportunities':
-    with st.expander('What are we trying to improve?',expanded=False):
-        st.markdown('**The goal:** increase the share of eligible customers who complete a qualifying second booking within 90 days of an eligible first booking.')
-        st.latex(r'\text{90-day repeat rate} = \frac{\text{eligible customers with a qualifying repeat within 90 days}}{\text{eligible anchor customers}}')
-        st.write('The anchor is the first completed eligible core-category booking in the selected month. InstaHelp is excluded as an anchor; redos, warranty claims and refunded bookings are excluded as subsequent bookings.')
-        st.info('Public reviews cannot calculate the actual rate. Customer-level transaction and cohort data are required.')
-        st.caption('An initial journey: Need arises → Recognizes need → Decides to act → Considers Urban Company → Selects Urban Company → Completes a qualifying booking.')
-    if not relevant:
-        hero('YOUR NEXT STEP', 'Start with the customer evidence.',
-             'Analyze some feedback first. Then this page can group the evidence into themes and help you compare opportunities.')
-        st.write('')
-        target='Analysis Workspace' if records else 'Data Upload'
-        st.button('Go to analysis  →' if records else 'Add feedback  →',type='primary',on_click=navigate,args=(target,))
+    note('The research goal', 'Understand experiences that may be relevant to a qualifying repeat booking within 90 days. Public comments cannot measure the actual repeat rate or establish why someone left.')
+    a,b,c,d=st.columns(4)
+    a.metric('Total Entries',raw_count)
+    b.metric('Relevant feedback',len(relevant))
+    c.metric('Eligible feedback',len(eligible))
+    d.metric('Excluded or needs review',len(feedback_exclusions))
+    st.caption(f'{len(records)-len(results)} unique entries have not been analyzed. Excluded entries include duplicates, invalid uploads and analyzed feedback held out of themes. Theme-link exclusions are counted separately.')
+    if exclusions:
+        with st.expander('See every exclusion and the reason'):
+            table(exclusions)
+            download('Download exclusions',exclusions,'excluded_feedback.csv',EXCLUDED_FIELDS,key='opportunity_exclusions')
+    if not results:
+        st.info('Analyze feedback first to discover themes.')
+        st.button('Go to analysis',on_click=navigate,args=('Analysis Workspace',))
     else:
-        quoted=sum(bool(r.get('evidence_valid')) for r in relevant)
-        section('Discover themes in your feedback', f'{quoted:,} of {len(relevant):,} relevant entries have a matching quote available for theme discovery.', 'STEP 04')
-        note('What happens next?', 'The AI groups related observations into possible themes. You can open each theme to inspect its evidence and decide what needs further research.')
-        st.write('')
-        configured=bool(get_key(provider,safe_secrets()))
-        if not configured: st.warning('A server-side key for the selected AI provider is needed to discover themes.')
-        if not quoted: st.warning('There are no relevant entries with a matching quote to use for theme discovery yet.')
-        if st.button('Discover themes  →' if not themes else 'Refresh themes',type='primary',disabled=not configured or not quoted):
-            progress=st.progress(0,text='Looking for patterns in the evidence')
+        count=len(observation_index(results))
+        section('Discover themes',f'{len(eligible)} customer or prospective entries contain {count} AI-supported observations. Repeat-booking details are not required.','STEP 04')
+        st.caption('Quotes are checked against the masked feedback, and a second AI pass checks their meaning. Both role classification and semantic checks can be wrong; inspect the evidence.')
+        configured,provider_message=provider_status(provider,model,safe_secrets())
+        if not configured: st.warning(provider_message)
+        if st.button('Discover themes' if not themes else 'Refresh themes',type='primary',disabled=not configured or not count):
+            progress=st.progress(0,text='Grouping observations and checking evidence')
             try:
-                found,usage=generate_themes(results,provider,model,secrets=safe_secrets(),callback=lambda done,total:progress.progress(done/max(total,1),text=f'Reviewed evidence from {done} of {total} entries'))
-                store.save_themes(f'{provider}/{model}',THEME_VERSION,{'snapshot':snapshot_hash(results,provider,model),'themes':found,'usage':usage})
+                found,usage=generate_themes(results,provider,model,secrets=safe_secrets(),callback=lambda done,total:progress.progress(done/max(total,1),text=f'Grouped {done} of {total} observations; evidence checks follow'))
+                store.save_themes(f'{provider}/{model}',THEME_VERSION,{'snapshot':snapshot,'themes':found,'usage':usage})
                 st.session_state.theme_last_run=len(found)
                 st.rerun()
             except (ProviderError,ValidationError,ValueError) as exc: st.error(f'Theme discovery could not finish: {exc}. Previously saved themes were not replaced.')
-        if stored_theme and not theme_fresh: st.warning('Your feedback analysis or model has changed. Refresh themes to use the current results.')
-        if st.session_state.get('theme_last_run') == 0 and stored_theme and theme_fresh and not themes: st.info('No supported themes were returned for this sample. Try reviewing or expanding the analyzed evidence.')
+        if stored_theme and not theme_fresh: st.warning('Analysis or model changed. Discover themes again to use the current evidence.')
+        if theme_fresh and not themes: st.info('No supported themes were found. Inspect held-out evidence or analyze more entries.')
         if themes:
-            section('Explore your opportunities', 'Open a theme to see the evidence, assumptions and suggested research questions.', 'THEMES & PRIORITY')
-            with st.expander('How is the priority score calculated?'):
-                st.write('The score combines evidence frequency (25%), specificity (20%), source diversity (15%), potential user impact (15%), customer-side addressability (15%) and relevance to the journey (10%). You can adjust the weights below.')
-                st.caption('Impact and addressability are hypotheses. An unknown value scores zero because information is missing; it does not prove there is no impact. Weights are normalized to 100%.')
-                w1,w2=st.columns(2)
-                weights={}
-                for i,(k,v) in enumerate(WEIGHTS.items()):
-                    col=w1 if i%2==0 else w2
-                    weights[k]=col.number_input(k.replace('_',' ').title(),0,100,int(v*100),key='weight_'+k)
-            if sum(weights.values())==0: st.warning('Choose at least one weight above zero. Default weights are being used.'); weights=WEIGHTS
-            ranked=score_themes(stored_theme['themes'],results,weights)
-            for t in ranked:
-                with st.expander(f"{t['name']}  ·  {t['priority_score']}/100" + ('  ·  Out of scope' if t['out_of_scope'] else '')):
-                    st.write(t['description'])
-                    a,b,c=st.columns(3)
-                    a.metric('Supporting entries',t['supporting_count'],help='Distinct relevant entries with a matching quote linked to this theme.')
-                    b.metric('Share of relevant sample',f"{t['evidence_percent']}%",help=f"Out of {t['denominator']} relevant analyzed entries, not all customers.")
-                    c.metric('Sources',len(t['supporting_platforms']))
-                    st.write('**Possible root cause:**',t['root_cause_hypothesis'] or 'Not stated')
-                    st.write('**Customer segment:**',t['segment'] or 'Not stated',' · **Journey stage:**',t['metric_stage'])
-                    st.write('**Potential user impact:**',t['potential_user_impact'],' · **Potential business impact:**',t['potential_business_impact'],' · **Customer-side addressability:**',t['customer_side_addressable'])
-                    st.write('**Questions to explore:**', '; '.join(t['research_questions']) or 'Not specified')
-                    st.write('**Score breakdown**')
-                    table([{'Factor':k.replace('_',' ').title(),'Value (0–1)':round(v,2)} for k,v in t['score_dimensions'].items()])
-                    for label,ids in [('Supporting',t['supporting_ids']),('Contradicting',t['contradicting_ids'])]:
-                        st.markdown(f'**{label} evidence**')
-                        evidence=[r for r in results if r['review_id'] in ids]
-                        if evidence: table([{k:r.get(k,'') for k in ('review_id','source','source_url','evidence_quote','confidence')} for r in evidence])
-                        else: st.caption('None identified. This does not prove that no other evidence exists.')
-            a,b=st.columns(2)
-            with a: download('Download opportunity analysis',ranked,'opportunity_analysis.csv')
-            with b: download('Download theme summary',ranked,'theme_summary.csv')
-            st.write('')
-            note('Evidence, not a population estimate.', 'Theme percentages describe the relevant analyzed sample. Review original feedback and validate promising ideas with further research.')
+            theme_tab,opportunity_tab=st.tabs(['Discovered themes','Customer opportunities'])
+            with theme_tab:
+                st.write('A recurring theme has at least two distinct supporting entries. An isolated observation is shown for review but is not a recurring pattern.')
+                idx=observation_index(results)
+                for t in themes:
+                    with st.expander(f"{t['name']} · {t['supporting_count']} entries · {t.get('review_status','pending')}"):
+                        st.write(t['description'])
+                        a,b,c=st.columns(3)
+                        a.metric('Unique supporting entries',t['supporting_count'])
+                        b.metric('Total Entries',t['denominator'],help='Eligible entries available for theme discovery.')
+                        c.metric('Sources represented',len(t['supporting_platforms']))
+                        st.caption(f"{t['recurrence']} · {t['evidence_strength']} · Sources: {', '.join(t['supporting_platforms'])}")
+                        if t.get('merged_theme_names'): st.caption('Manually merged: '+', '.join(t['merged_theme_names']))
+                        if t.get('conflicting_observation_ids'): st.warning('Some observations are marked both supporting and contradicting. Review this merge carefully.')
+                        for label,key in [('Supporting observations','supporting_observation_ids'),('Contradictory observations','contradicting_observation_ids')]:
+                            st.markdown('**'+label+'**')
+                            evidence=[{'review_id':idx[i]['row']['review_id'],'source':idx[i]['row'].get('source',''),'observation':idx[i]['observation']['statement'],'original_quote':idx[i]['observation']['quote'],'source_url':idx[i]['row'].get('source_url','')} for i in t.get(key,[]) if i in idx]
+                            if evidence: table(evidence)
+                            else: st.caption('None identified; this does not prove none exist.')
+                names={t['theme_id']:t['name']+' · '+t['theme_id'][-5:] for t in themes}
+                st.markdown('#### Review a theme')
+                chosen=st.selectbox('Theme to review',list(names),format_func=lambda x:names[x])
+                decision=st.selectbox('Decision',['pending','approved','rejected'],index=['pending','approved','rejected'].index(next(t for t in themes if t['theme_id']==chosen).get('review_status','pending')),key=f"decision_{chosen}_{st.session_state.get('theme_review_generation',0)}")
+                review_note=st.text_input('Review note (optional)',key='review_note_'+chosen)
+                if st.button('Save theme decision'):
+                    store.set_theme_review(snapshot,chosen,decision,redact(review_note)); st.rerun()
+                if len(names)>1:
+                    st.markdown('#### Merge similar themes')
+                    source=st.selectbox('Move evidence from',list(names),format_func=lambda x:names[x])
+                    target=st.selectbox('Into', [x for x in names if x!=source],format_func=lambda x:names[x])
+                    st.caption('Merging combines supporting and contradictory evidence and resets the target approval. Check the combined evidence before approving.')
+                    if st.button('Merge selected themes'):
+                        try:
+                            store.merge_theme(snapshot,source,target)
+                            st.session_state.theme_review_generation=st.session_state.get('theme_review_generation',0)+1
+                            st.rerun()
+                        except ValueError as exc: st.error(str(exc))
+                download('Download theme summary',theme_export(themes,results),'theme_summary.csv',THEME_FIELDS)
+            with opportunity_tab:
+                st.caption('Opportunities are research candidates drawn from recurring themes supported by at least two distinct customer entries. Prospective feedback alone cannot establish customer behavior. Scores are sample-based, not business impact.')
+                if opportunity_rows: table(opportunity_rows)
+                else: st.info('No recurring themes currently have support from two distinct customer entries.')
+                st.caption('Discounts, coupons, memberships, pricing changes and professional earnings or management are flagged for scope review. No root cause or churn is inferred.')
+                download('Download opportunity analysis',opportunity_rows,'opportunity_analysis.csv',OPPORTUNITY_FIELDS)
+            links=stored_theme.get('usage',{}).get('theme_link_exclusions',[])
+            if links:
+                with st.expander('Theme evidence links held out by AI checks'):
+                    st.caption('A held-out link does not necessarily exclude the entire entry from other themes.')
+                    table(links)
 
 elif page=='Evidence Explorer':
     if not results:
@@ -513,6 +578,14 @@ elif page=='Evidence Explorer':
                 st.markdown('**Customer feedback**')
                 st.write(r['review_text'])
                 st.caption('Original wording is shown after privacy masking. Some personal information may still remain.')
+                st.markdown('**Eligibility and respondent**')
+                st.write(f"Status: {r.get('eligibility','manual_review')} — {r.get('eligibility_reason','Not assessed')}")
+                st.caption(f"Language screen: {r.get('language_decision','not screened')} · {r.get('language_reason','')}")
+                st.caption(f"Service scope: {r.get('service_scope_decision','not screened')} · {r.get('service_scope_reason','')}")
+                st.caption(f"Extracted role: {r.get('respondent_type','unknown')} · Checked role: {r.get('reviewed_respondent_type','unknown')} · Role quote: {r.get('role_quote','')}")
+                st.markdown('**Extracted observations and checks**')
+                if r.get('observations'): table([{k:o.get(k,'') for k in ('statement','quote','kind','exact_quote','semantic_status','semantic_reason')} for o in r['observations']])
+                else: st.caption('No observations available; older analyses require re-analysis.')
                 st.markdown('**AI-selected evidence**')
                 if r.get('evidence_valid'): st.info(r['evidence_quote'])
                 else: st.warning(r.get('evidence_issue','No matching supporting quote was found.'))
@@ -596,21 +669,28 @@ elif page=='Golden Set Evaluation':
                           help='A development set helps improve prompts. An independent holdout is kept separate until you are ready to assess the final approach.')
         st.caption(f'The evaluation uses the current selection: {provider} / {model}. Change it in Analysis Workspace if needed.')
         status_panel()
-        configured=bool(get_key(provider,safe_secrets()))
-        if not configured: st.warning('The selected provider needs a server-side key before the AI can evaluate new entries.')
+        configured,provider_message=provider_status(provider,model,safe_secrets())
+        if not configured: st.warning(provider_message)
         if st.button('Compare AI with reference answers  →',type='primary',disabled=not configured):
             progress=st.progress(0,text='Evaluating raw input only')
-            summary=process(store,golden_rows,provider,model,5,session_limit,safe_secrets(),callback=lambda s,d,t:progress.progress(d/max(t,1),text=f'Evaluated {d}/{t}'))
+            summary=process(store,golden_rows,provider,model,1 if provider=='ollama' else 5,session_limit,safe_secrets(),callback=lambda s,d,t:progress.progress(d/max(t,1),text=f'Evaluated {d}/{t}'))
             st.session_state.golden_run=summary
             st.rerun()
-        predictions=results_for(store,golden_rows,provider,model)
+        all_predictions=results_for(store,golden_rows,provider,model)
+        current_predictions=[r for r in all_predictions if r.get('analysis_version')==PROMPT_VERSION]
+        predictions=[r for r in current_predictions if r.get('language_decision')=='english' and r.get('service_scope_decision')=='in_scope']
+        held_out=[r for r in current_predictions if r not in predictions]
+        if held_out:
+            st.info(f'{len(held_out)} reference entries were held out by the language or InstaHelp scope screen and are not included in agreement.')
+            table([{'review_id':r['review_id'],'language_decision':r.get('language_decision','uncertain'),'service_scope_decision':r.get('service_scope_decision','not screened'),'reason':r.get('eligibility_reason','')} for r in held_out])
+        if len(all_predictions)>len(current_predictions): st.info('Previous-version results are preserved. Run the comparison again to evaluate the current English and service-scope rules.')
         if predictions:
             section('How closely did the answers match?', 'Agreement is a comparison with these reference labels, not a guarantee that either answer is correct.', 'EVALUATION RESULTS')
             st.caption(f'{len(predictions)} of {len(golden_rows)} entries in {golden_name} have predictions for the selected model. Unevaluated entries are not included in agreement.')
             details,dist,matrices=evaluate(refs,predictions)
             auto=[d for d in details if d['assessment']=='automatic']
             agreement=100*sum(x['agreement'] is True for x in auto)/len(auto) if auto else None
-            store.set_metadata('last_eval',{'agreement':agreement,'count':len(predictions),'role':role,'provider':provider,'model':model,'prompt':PROMPT_VERSION,'golden_set':golden_name,'timestamp':datetime.now(timezone.utc).isoformat()})
+            store.set_metadata('last_eval',{'agreement':agreement,'count':len(predictions),'role':role,'provider':provider,'model':model,'prompt':PROMPT_VERSION,'language_policy':LANGUAGE_VERSION,'scope_policy':SCOPE_VERSION,'golden_set':golden_name,'timestamp':datetime.now(timezone.utc).isoformat()})
             a,b,c=st.columns(3)
             a.metric('Reviews compared',len(predictions),help='Reviews for which a model result is available.')
             b.metric('Fields that match',f'{agreement:.1f}%' if agreement is not None else '—',help='Percentage of automatically comparable fields that match the reference labels.')
@@ -621,8 +701,12 @@ elif page=='Golden Set Evaluation':
                 rows=[d for d in auto if d['field']==field]
                 if rows:
                     count=sum(r['agreement'] is True for r in rows)
-                    by_field.append({'field':field,'correct':count,'incorrect':len(rows)-count,'denominator':len(rows),'agreement_percent':round(100*count/len(rows),1),'reference_distribution':json.dumps(dist[field],ensure_ascii=False)})
+                    by_field.append({'field':field,'correct':count,'incorrect':len(rows)-count,'Total Entries':len(rows),'agreement_percent':round(100*count/len(rows),1),'reference_distribution':json.dumps(dist[field],ensure_ascii=False)})
                     if set(dist[field]).issubset({'unknown','','not stated'}): st.warning(f"All reference values for {field} are unknown; agreement does not measure the ability to identify positive or negative cases.")
+            quote_checks=evaluate_observation_quotes(refs,predictions)
+            with st.expander('Evidence extraction compared with reference quotes'):
+                st.caption('Exact reference-quote overlap is not semantic accuracy: a different quote can also be valid. This Golden Set does not label respondent roles or each observation, so role accuracy and semantic accuracy need additional human labels.')
+                table(quote_checks)
             st.markdown('**Agreement by field**')
             table(by_field)
             field=st.selectbox('Compare reference and AI counts for a field',sorted(CATEGORICAL_FIELDS))
