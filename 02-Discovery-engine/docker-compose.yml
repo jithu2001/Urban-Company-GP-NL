@@ -1,0 +1,21 @@
+services:
+  discovery:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DEFAULT_PROVIDER: ${DEFAULT_PROVIDER:-gemini}
+      DEFAULT_MODEL: ${DEFAULT_MODEL:-gemini-2.5-flash}
+      SESSION_ANALYSIS_LIMIT: ${SESSION_ANALYSIS_LIMIT:-50}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      MAX_UPLOAD_ROWS: ${MAX_UPLOAD_ROWS:-10000}
+      REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-30}
+    volumes:
+      - discovery-storage:/app/storage
+      - ./golden_set_labeled.csv:/app/golden_set_labeled.csv:ro
+    restart: unless-stopped
+volumes:
+  discovery-storage:

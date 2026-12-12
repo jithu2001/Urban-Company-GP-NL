@@ -1,0 +1,13 @@
+.venv
+.pip-cache
+__pycache__
+.pytest_cache
+.env
+.env.*
+!.env.example
+storage
+outputs
+*.sqlite*
+golden_set_labeled.csv
+tests
+.git
