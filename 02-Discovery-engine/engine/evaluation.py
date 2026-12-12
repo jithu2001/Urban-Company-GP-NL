@@ -4,12 +4,14 @@ import io
 from collections import Counter, defaultdict
 from .config import RAW_FIELDS,LABEL_FIELDS,CATEGORICAL_FIELDS,MULTI_FIELDS
 from .ingestion import parse_files, redact
+from .services import canonical_services
 
 def norm(value): return ' '.join(str(value or '').casefold().strip().replace('_',' ').split())
 def values(value):
     if isinstance(value,list): return {norm(v) for v in value if norm(v) not in ('','unknown','not stated')}
     return {norm(v) for v in str(value or '').split(';') if norm(v) not in ('','unknown','not stated')}
 def compare(field,ref,pred):
+    if field=='service_category': return set(canonical_services(ref))==set(canonical_services(pred))
     if field in MULTI_FIELDS: return values(ref)==values(pred)
     return norm(ref)==norm(pred)
 

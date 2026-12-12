@@ -10,6 +10,7 @@ from .language import LANGUAGE_PROMPT, LANGUAGE_VERSION, screen_language
 from .scope import SCOPE_PROMPT, SCOPE_VERSION, screen_scope, explicit_instahelp
 from .schemas import ExtractionResponse
 from .storage import Store
+from .services import canonical_services
 from providers.client import request_json, ProviderError
 
 PROMPT = (ROOT/'prompts'/f'{PROMPT_VERSION}.txt').read_text(encoding='utf-8')
@@ -103,6 +104,7 @@ def results_for(store,rows,provider,model):
         cached=store.get_cache(cache_key(row,provider,model))
         if cached:
             output.append({**row, **cached[0], 'analysis_version':PROMPT_VERSION})
+            output[-1]['service_category']=canonical_services(output[-1].get('service_category',[]),row.get('review_text',''))
         else:
             legacy=store.get_cache(english_cache_key(row,provider,model))
             version='extraction_v2 (before InstaHelp screening)'
@@ -117,6 +119,7 @@ def results_for(store,rows,provider,model):
                                'eligibility':'manual_review',
                                'eligibility_reason':'Previous analysis has not passed the current English and InstaHelp screens; re-analyze this entry.',
                                'observations':[]})
+                output[-1]['service_category']=canonical_services(output[-1].get('service_category',[]),row.get('review_text',''))
     return output
 
 def process(store, rows, provider, model, batch_size=5, session_limit=50, secrets=None, callback=None, requester=request_json, retry_uncertain=False):

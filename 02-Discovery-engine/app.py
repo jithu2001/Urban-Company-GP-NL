@@ -1,5 +1,6 @@
 """Urban Company — AI Discovery Engine. Run: streamlit run app.py."""
 import html
+import re
 import hashlib
 import json
 import os
@@ -155,7 +156,7 @@ page_titles={
     'Data Upload':('01 · ADD YOUR DATA','Bring in your feedback','Upload reviews and comments, then check what is ready for analysis.'),
     'Analysis Workspace':('02 · ANALYZE','Find the signals','Choose a sample and let the AI identify experiences, needs and possible barriers.'),
     'Discovery Insights':('03 · EXPLORE','Explore the patterns','See what appears across the feedback you have analyzed.'),
-    'Business Metric and Opportunities':('04 · PRIORITIZE','From patterns to opportunities','Connect customer evidence to the journey toward a repeat booking.'),
+    'Business Metric and Opportunities':('04 · PRIORITIZE','What should we look into?','Themes that keep coming up in customer feedback, and the questions worth researching next.'),
     'Evidence Explorer':('RESEARCH LIBRARY','Read the evidence','Explore individual comments and check what the AI found in each one.'),
     'Golden Set Evaluation':('QUALITY CHECK','Check the AI’s work','Compare the AI’s labels with a set of reference answers.'),
     'AI Evidence Log':('YOUR RESEARCH RECORD','Evidence log','Keep a clear record of the data, analysis and limitations behind your findings.'),
@@ -475,15 +476,19 @@ elif page=='Discovery Insights':
             st.button('Read individual evidence  →',on_click=navigate,args=('Evidence Explorer',))
 
 elif page=='Business Metric and Opportunities':
-    note('The research goal', 'Understand experiences that may be relevant to a qualifying repeat booking within 90 days. Public comments cannot measure the actual repeat rate or establish why someone left.')
+    STATUS={'pending':'Not reviewed yet','approved':'Approved','rejected':'Rejected'}
+    def clean_name(t):
+        # The theme model sometimes prefixes "Parent Theme:" or "A > B"; show only the theme itself.
+        return re.sub(r'(?i)^\s*parent theme:\s*','',t['name']).split('>')[-1].strip() or t['name']
+    def reviews_label(n): return f"{n} review{'s' if n!=1 else ''}"
     a,b,c,d=st.columns(4)
-    a.metric('Total Entries',raw_count)
-    b.metric('Relevant feedback',len(relevant))
-    c.metric('Eligible feedback',len(eligible))
-    d.metric('Excluded or needs review',len(feedback_exclusions))
-    st.caption(f'{len(records)-len(results)} unique entries have not been analyzed. Excluded entries include duplicates, invalid uploads and analyzed feedback held out of themes. Theme-link exclusions are counted separately.')
+    a.metric('Reviews collected',f'{raw_count:,}',help='Every row you uploaded, before duplicates and invalid rows were removed.')
+    b.metric('Read by the AI',f'{len(results):,}',help=f'{len(records)-len(results):,} unique reviews have not been analysed yet.')
+    c.metric('About Urban Company',f'{len(relevant):,}',help='Reviews that talk about using, or thinking about using, Urban Company.')
+    d.metric('Used to find themes',f'{len(eligible):,}',help='English, in-scope reviews from customers or people considering Urban Company.')
     if exclusions:
-        with st.expander('See every exclusion and the reason'):
+        with st.expander(f'Why {len(feedback_exclusions):,} reviews were set aside'):
+            st.caption('Duplicates, invalid rows, other languages, InstaHelp and reviews the AI could not place are kept out of themes.')
             table(exclusions)
             download('Download exclusions',exclusions,'excluded_feedback.csv',EXCLUDED_FIELDS,key='opportunity_exclusions')
     if not results:
@@ -491,8 +496,7 @@ elif page=='Business Metric and Opportunities':
         st.button('Go to analysis',on_click=navigate,args=('Analysis Workspace',))
     else:
         count=len(observation_index(results))
-        section('Discover themes',f'{len(eligible)} customer or prospective entries contain {count} AI-supported observations. Repeat-booking details are not required.','STEP 04')
-        st.caption('Quotes are checked against the masked feedback, and a second AI pass checks their meaning. Both role classification and semantic checks can be wrong; inspect the evidence.')
+        section('Find themes',f'The AI groups {count} points from {len(eligible)} usable reviews into themes: things people keep bringing up.','STEP 04')
         configured,provider_message=provider_status(provider,model,safe_secrets())
         if not configured: st.warning(provider_message)
         if st.button('Discover themes' if not themes else 'Refresh themes',type='primary',disabled=not configured or not count):
@@ -506,37 +510,51 @@ elif page=='Business Metric and Opportunities':
         if stored_theme and not theme_fresh: st.warning('Analysis or model changed. Discover themes again to use the current evidence.')
         if theme_fresh and not themes: st.info('No supported themes were found. Inspect held-out evidence or analyze more entries.')
         if themes:
-            theme_tab,opportunity_tab=st.tabs(['Discovered themes','Customer opportunities'])
-            with theme_tab:
-                st.write('A recurring theme has at least two distinct supporting entries. An isolated observation is shown for review but is not a recurring pattern.')
-                idx=observation_index(results)
-                for t in themes:
-                    with st.expander(f"{t['name']} · {t['supporting_count']} entries · {t.get('review_status','pending')}"):
-                        st.write(t['description'])
-                        a,b,c=st.columns(3)
-                        a.metric('Unique supporting entries',t['supporting_count'])
-                        b.metric('Total Entries',t['denominator'],help='Eligible entries available for theme discovery.')
-                        c.metric('Sources represented',len(t['supporting_platforms']))
-                        st.caption(f"{t['recurrence']} · {t['evidence_strength']} · Sources: {', '.join(t['supporting_platforms'])}")
-                        if t.get('merged_theme_names'): st.caption('Manually merged: '+', '.join(t['merged_theme_names']))
-                        if t.get('conflicting_observation_ids'): st.warning('Some observations are marked both supporting and contradicting. Review this merge carefully.')
-                        for label,key in [('Supporting observations','supporting_observation_ids'),('Contradictory observations','contradicting_observation_ids')]:
-                            st.markdown('**'+label+'**')
-                            evidence=[{'review_id':idx[i]['row']['review_id'],'source':idx[i]['row'].get('source',''),'observation':idx[i]['observation']['statement'],'original_quote':idx[i]['observation']['quote'],'source_url':idx[i]['row'].get('source_url','')} for i in t.get(key,[]) if i in idx]
-                            if evidence: table(evidence)
-                            else: st.caption('None identified; this does not prove none exist.')
-                names={t['theme_id']:t['name']+' · '+t['theme_id'][-5:] for t in themes}
-                st.markdown('#### Review a theme')
+            idx=observation_index(results)
+            ordered=sorted(themes,key=lambda t:-t['supporting_count'])
+            recurring=[t for t in ordered if t['supporting_count']>=2]; single=[t for t in ordered if t['supporting_count']<2]
+            def show_theme(t):
+                with st.expander(f"{clean_name(t)} · {reviews_label(t['supporting_count'])} · {STATUS.get(t.get('review_status','pending'),'Not reviewed yet')}"):
+                    st.write(t['description'])
+                    st.caption(f"Mentioned in {t['supporting_count']} of {t['denominator']} usable reviews · From: {', '.join(t['supporting_platforms']) or 'unknown'}")
+                    if t.get('merged_theme_names'): st.caption('Combined with: '+', '.join(t['merged_theme_names']))
+                    if t.get('conflicting_observation_ids'): st.warning('Some points are counted both for and against this theme. Check it before approving.')
+                    for label,key in [('What people said','supporting_observation_ids'),('What points the other way','contradicting_observation_ids')]:
+                        evidence=[{'Source':idx[i]['row'].get('source',''),'In their words':idx[i]['observation']['quote'],'What the AI noted':idx[i]['observation']['statement'],'Link':idx[i]['row'].get('source_url','')} for i in t.get(key,[]) if i in idx]
+                        if evidence:
+                            st.markdown('**'+label+'**'); table(evidence,column_config={'Link':st.column_config.LinkColumn('Link',display_text='Open')})
+            t1,t2,t3,t4=st.tabs([f'Recurring themes ({len(recurring)})',f'Mentioned once ({len(single)})',f'Research ideas ({len(opportunity_rows)})','Review & tidy up'])
+            with t1:
+                st.caption('Themes that come up in two or more different reviews. Most mentioned first.')
+                if not recurring: st.info('Nothing comes up in more than one review yet. Analyse more feedback, or combine similar themes under Review & tidy up.')
+                for t in recurring: show_theme(t)
+            with t2:
+                st.caption('Raised by a single review. Treat these as leads to watch, not patterns.')
+                for t in single: show_theme(t)
+            with t3:
+                st.caption('Questions worth researching, drawn from recurring themes. The score compares ideas within this sample only; it is not business impact.')
+                if opportunity_rows:
+                    table(opportunity_rows,column_order=['opportunity','observed_problem','unique_customer_entries','priority_score','research_questions','hypothesis_status'],
+                          column_config={'opportunity':'Idea','observed_problem':'What customers ran into','unique_customer_entries':st.column_config.NumberColumn('Customers'),
+                                         'priority_score':st.column_config.ProgressColumn('Priority',min_value=0,max_value=100,format='%.0f'),'research_questions':'Questions to ask','hypothesis_status':'Status'})
+                else: st.info('No idea yet: a theme needs support from at least two different customers, and it must be approved.')
+                download('Download research ideas (all columns)',opportunity_rows,'opportunity_analysis.csv',OPPORTUNITY_FIELDS)
+            with t4:
+                labels={t['theme_id']:clean_name(t) for t in ordered}
+                dupes={n for n,k in Counter(labels.values()).items() if k>1}
+                names={tid:(n+' · '+tid[-5:] if n in dupes else n)+f" ({reviews_label(next(t for t in ordered if t['theme_id']==tid)['supporting_count'])})" for tid,n in labels.items()}
+                st.markdown('#### Approve or reject a theme')
+                st.caption('Only approved themes with two or more customers become research ideas.')
                 chosen=st.selectbox('Theme to review',list(names),format_func=lambda x:names[x])
-                decision=st.selectbox('Decision',['pending','approved','rejected'],index=['pending','approved','rejected'].index(next(t for t in themes if t['theme_id']==chosen).get('review_status','pending')),key=f"decision_{chosen}_{st.session_state.get('theme_review_generation',0)}")
+                decision=st.selectbox('Decision',['pending','approved','rejected'],format_func=lambda x:STATUS[x],index=['pending','approved','rejected'].index(next(t for t in themes if t['theme_id']==chosen).get('review_status','pending')),key=f"decision_{chosen}_{st.session_state.get('theme_review_generation',0)}")
                 review_note=st.text_input('Review note (optional)',key='review_note_'+chosen)
                 if st.button('Save theme decision'):
                     store.set_theme_review(snapshot,chosen,decision,redact(review_note)); st.rerun()
                 if len(names)>1:
-                    st.markdown('#### Merge similar themes')
+                    st.markdown('#### Combine two themes that mean the same thing')
                     source=st.selectbox('Move evidence from',list(names),format_func=lambda x:names[x])
                     target=st.selectbox('Into', [x for x in names if x!=source],format_func=lambda x:names[x])
-                    st.caption('Merging combines supporting and contradictory evidence and resets the target approval. Check the combined evidence before approving.')
+                    st.caption('The combined theme goes back to "Not reviewed yet" so you can check it again.')
                     if st.button('Merge selected themes'):
                         try:
                             store.merge_theme(snapshot,source,target)
@@ -544,17 +562,15 @@ elif page=='Business Metric and Opportunities':
                             st.rerun()
                         except ValueError as exc: st.error(str(exc))
                 download('Download theme summary',theme_export(themes,results),'theme_summary.csv',THEME_FIELDS)
-            with opportunity_tab:
-                st.caption('Opportunities are research candidates drawn from recurring themes supported by at least two distinct customer entries. Prospective feedback alone cannot establish customer behavior. Scores are sample-based, not business impact.')
-                if opportunity_rows: table(opportunity_rows)
-                else: st.info('No recurring themes currently have support from two distinct customer entries.')
-                st.caption('Discounts, coupons, memberships, pricing changes and professional earnings or management are flagged for scope review. No root cause or churn is inferred.')
-                download('Download opportunity analysis',opportunity_rows,'opportunity_analysis.csv',OPPORTUNITY_FIELDS)
-            links=stored_theme.get('usage',{}).get('theme_link_exclusions',[])
+        with st.expander('How to read this page'):
+            st.markdown('- **Goal:** spot experiences that might affect whether people book Urban Company again within 90 days.\n'
+                        '- **Not a repeat rate.** Public reviews come from people who chose to post. They can\'t tell us how many customers came back, or why someone left.\n'
+                        '- **The AI can be wrong.** Quotes are checked against the original review and a second AI pass checks their meaning. Always read the quotes.\n'
+                        '- **Out of scope:** ideas about discounts, coupons, memberships, pricing or professionals\' pay are flagged for review.')
+            links=stored_theme.get('usage',{}).get('theme_link_exclusions',[]) if stored_theme else []
             if links:
-                with st.expander('Theme evidence links held out by AI checks'):
-                    st.caption('A held-out link does not necessarily exclude the entire entry from other themes.')
-                    table(links)
+                st.caption(f'{len(links)} quote-to-theme links were dropped by the AI checks:')
+                table(links)
 
 elif page=='Evidence Explorer':
     if not results:

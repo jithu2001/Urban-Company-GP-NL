@@ -108,10 +108,10 @@ def test_guided_analysis_and_discovery_with_mock_ai(monkeypatch,tmp_path):
     assert any('Trust in service' in x.label for x in app.expander)
     next(x for x in app.selectbox if x.label=='Decision').set_value('approved').run()
     button(app,'Save theme decision').click().run()
-    assert not app.exception and any('approved' in x.label for x in app.expander)
+    assert not app.exception and any('Approved' in x.label for x in app.expander)
     button(app,'Merge selected themes').click().run()
     assert not app.exception
-    assert sum(' · pending' in x.label for x in app.expander)==1
+    assert sum(' · Not reviewed yet' in x.label for x in app.expander)==1
     app.sidebar.radio[0].set_value('Evidence Explorer').run()
     assert not app.exception
     assert any('AI interpretation' in x.value for x in app.markdown)
