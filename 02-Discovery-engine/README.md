@@ -5,11 +5,13 @@ A Streamlit research tool for exploring public feedback about household services
 ## Mentor quick start
 
 1. Open the application. The default Ollama provider runs locally without an API key; cloud providers require an operator-configured server-side key.
-2. Choose **Add feedback**. Upload CSV files, download a template or load the synthetic examples. Review validation errors and excluded duplicates.
+2. Choose **Add feedback**. Upload CSV files, download a template, load the 40-review demo dataset or load the synthetic examples. Review validation errors and excluded duplicates.
 3. In **Analyze feedback**, choose the number of in-scope English entries and selection method; model and batch settings are under advanced settings. Click **Analyze feedback**. The app screens additional entries until it reaches the target or runs out of feedback or attempts. InstaHelp and uncertain service-scope entries are held out. Previously saved in-scope English results count toward the target, and previously analyzed feedback outside the sample remains in the workspace. Each new screening counts as an attempt, even if the entry is held out. Errors are shown; the app never substitutes synthetic model results for failures.
 4. In **Evidence library**, inspect feedback, intent, service category, booking evidence, exact quotes and links. Under **Find opportunities**, click **Discover themes**, review them, then click **Generate opportunity hypotheses**. Inspect supporting and contradicting evidence, tentative hypotheses, tailored questions and score breakdowns.
 5. Under **AI quality check**, review the project Golden Set loaded by default or upload a different labeled set; evaluate independently and record human corrections. Export results and the **Evidence log**.
 6. Use the sidebar delete button when finished. Upload only data you are authorized to process; cloud providers receive the masked review text.
+
+**For mentors and reviewers:** on Add feedback, open **Try the example dataset** and click **Load demo dataset**. It loads 40 real public reviews from the collection (`data/samples/mentor_demo.csv`), chosen so that several topics recur and themes can form. It also includes one Hinglish comment, one InstaHelp review and one comment from a service professional, so you can watch each screen set an entry aside. Names of professionals are masked. Analyzing it needs a configured AI provider and uses up to about 40 of the session's analysis attempts.
 
 For a key-free demonstration, load the three clearly synthetic example reviews on Add feedback. They are deliberately **not pre-analyzed**. Ollama must be running with the selected model installed for actual local analysis and theme discovery; no real analyzed dataset is bundled.
 
@@ -37,7 +39,7 @@ The app supports local Ollama `/api/chat`, Gemini `generateContent`, OpenAI Chat
 | `DEFAULT_PROVIDER`, `DEFAULT_MODEL` | `ollama`, `llama3.1:8b` | Default model selection |
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama server URL for local execution; only loopback and `host.docker.internal` are accepted |
 | `OLLAMA_TIMEOUT_SECONDS` | 600 | Read timeout for local inference; initial model loading can be slow |
-| `SESSION_ANALYSIS_LIMIT` | 50 | Maximum model review attempts per browser session, including failed batches |
+| `SESSION_ANALYSIS_LIMIT` | 30 | Maximum model review attempts per browser session, including failed batches |
 | `MAX_UPLOAD_MB` | 10 | Per-file upload limit; Streamlit also has a 10 MB server limit in `.streamlit/config.toml` |
 | `MAX_UPLOAD_ROWS` | 10000 | Maximum rows per upload/session |
 | `REQUESTS_PER_MINUTE` | 30 | Cloud-provider per-process request ceiling shared by sessions; local Ollama is not subject to it |

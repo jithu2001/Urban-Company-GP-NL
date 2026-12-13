@@ -89,7 +89,7 @@ def generate_themes(rows, provider, model, *, secrets=None, requester=request_js
     usage={'input_tokens':0,'output_tokens':0,'theme_link_exclusions':[]}
     themes=[]
     kwargs={'secrets':secrets}
-    if provider=='ollama': kwargs['schema']=ThemeCandidateResponse.model_json_schema()
+    if provider in ('ollama','gemini'): kwargs['schema']=ThemeCandidateResponse.model_json_schema()
     size=min(chunk_size,5) if provider=='ollama' else chunk_size
     done=0
     for batch in _groups(public,THEME_PROMPT,'observations',provider,size):

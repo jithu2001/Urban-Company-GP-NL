@@ -1,0 +1,19 @@
+# Port 80: Discovery Engine at /, MVP at /mvp/ (its API calls go to the absolute /api/ path; Streamlit doesn't use /api).
+:80 {
+	encode gzip
+	redir /mvp /mvp/
+	handle_path /mvp/* {
+		reverse_proxy mvp:8787
+	}
+	handle /api/* {
+		reverse_proxy mvp:8787
+	}
+	handle {
+		reverse_proxy discovery:8501
+	}
+}
+# Also on :8080 once that port is opened in the AWS security group.
+:8080 {
+	encode gzip
+	reverse_proxy mvp:8787
+}

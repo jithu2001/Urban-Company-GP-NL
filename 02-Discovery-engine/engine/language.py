@@ -41,7 +41,7 @@ def screen_language(rows,provider,model,*,secrets=None,requester=request_json):
         # Never truncate feedback; requests too large for the local model fail
         # safely and can be retried in smaller batches or reviewed manually.
         kwargs={'secrets':secrets}
-        if provider=='ollama': kwargs['schema']=LanguageResponse.model_json_schema()
+        if provider in ('ollama','gemini'): kwargs['schema']=LanguageResponse.model_json_schema()
         payload,tokens=requester(provider,model,LANGUAGE_PROMPT,{'language_reviews':pending},**kwargs)
         parsed=LanguageResponse.model_validate(payload)
         ids=[x.review_id for x in parsed.items]

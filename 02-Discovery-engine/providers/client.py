@@ -118,6 +118,8 @@ def request_json(provider, model, system, payload, *, secrets=None, transport=No
         url=f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
         headers={'x-goog-api-key':key,'Content-Type':'application/json'}
         body={'systemInstruction':{'parts':[{'text':system}]},'contents':[{'role':'user','parts':[{'text':user}]}], 'generationConfig':{'responseMimeType':'application/json','temperature':0.1}}
+        # Without a schema Gemini guesses field types and enum values, failing validation.
+        if schema: body['generationConfig']['responseJsonSchema']=complete_schema(schema)
     elif provider=='openai':
         url='https://api.openai.com/v1/chat/completions'
         headers={'Authorization':f'Bearer {key}','Content-Type':'application/json'}

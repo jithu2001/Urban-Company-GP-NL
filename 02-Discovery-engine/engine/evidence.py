@@ -78,7 +78,7 @@ def review_claims(row, claims, provider, model, *, secrets=None, requester=reque
     for group in groups:
         payload={'review_text':row.get('review_text',''),'claims':group}
         kwargs={'secrets':secrets}
-        if provider=='ollama': kwargs['schema']=EvidenceReviewResponse.model_json_schema()
+        if provider in ('ollama','gemini'): kwargs['schema']=EvidenceReviewResponse.model_json_schema()
         try:
             result,tokens=requester(provider,model,PROMPT,payload,**kwargs)
             review=EvidenceReviewResponse.model_validate(result)

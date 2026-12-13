@@ -118,6 +118,7 @@ Books deep cleaning approximately once every six months. Uses familiar local pro
 - Continues using Urban Company whenever deep cleaning is required.
 
 **Reasons for choosing alternatives:**
+- Finds it difficult to book when there are multiple electrical and plumbing issues, and chooses local providers for those needs.
 - Local professionals offer comparatively lower prices.
 - Familiar professionals are readily available when contacted.
 - Existing relationships make accessing plumbing and electrical services convenient.
@@ -164,3 +165,25 @@ Customers may choose alternatives because of personal comfort, household circums
 - Total UC bookings: **9**.
 - Completed a qualifying later booking within 90 days: **No**.
 - The anchor date and exact observation window were not provided. The most recent completed booking does not meet the brief's six-month eligibility requirement.
+
+---
+
+### Participant F — Customer living in Bengaluru for work
+
+**Background:**  
+Uses Urban Company while living in Bengaluru for work. In his hometown, he knows local technicians and would use them instead.
+
+**Usage behaviour:**
+- Uses Urban Company in Bengaluru for needs such as cleaning, electrical work and plumbing.
+- Does not use Urban Company for salon services.
+- Has used Urban Company **5 times** in total and used it within the **last six months**.
+- Reports **one rebooking within 90 days**.
+
+**Provider choice and workaround:**  
+He would turn to familiar local technicians in his hometown, where he already knows providers. In Bengaluru, he uses Urban Company for the household-service needs described above.
+
+**Research interpretation:**  
+Provider choice can depend on whether a customer already knows local technicians in a particular place. This is one participant's account and does not establish how common the pattern is or why every other customer returns.
+
+**Details to confirm:**  
+Whether a booking within the last six months was completed; the anchor and repeat completion dates and categories; and whether the reported repeat was a qualifying completed service rather than a redo, warranty claim or refunded booking. The exact reasons for not using Urban Company for salon services were not provided.

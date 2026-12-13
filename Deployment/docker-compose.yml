@@ -1,0 +1,34 @@
+# Runs both apps behind Caddy: Discovery Engine on :80, MVP on :8080.
+# Secrets live in Deployment/.env on the server (never committed).
+services:
+  discovery:
+    build: ../02-Discovery-engine
+    env_file: .env
+    environment:
+      DEFAULT_PROVIDER: gemini
+      DEFAULT_MODEL: ${DISCOVERY_MODEL:-gemini-2.5-flash-lite}
+      SESSION_ANALYSIS_LIMIT: ${SESSION_ANALYSIS_LIMIT:-30}
+      REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-30}
+      MAX_UPLOAD_MB: 10
+      MAX_UPLOAD_ROWS: 10000
+    volumes:
+      - discovery-storage:/app/storage
+      - ../02-Discovery-engine/golden_set_labeled.csv:/app/golden_set_labeled.csv:ro
+    restart: unless-stopped
+  mvp:
+    build: ../03-MVP-Prototype
+    environment:
+      LLM_API_KEY: ${GEMINI_API_KEY}
+      LLM_MODEL: ${MVP_MODEL:-gemini-2.5-flash-lite}
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "8080:8080"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [discovery, mvp]
+    restart: unless-stopped
+volumes:
+  discovery-storage:
+  caddy-data:

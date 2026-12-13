@@ -23,7 +23,7 @@ def generate_opportunity_proposals(themes,rows,provider,model,*,secrets=None,req
     index=observation_index(rows); output=[]; errors=[]; used_questions=set()
     usage={'input_tokens':0,'output_tokens':0}
     kwargs={'secrets':secrets}
-    if provider=='ollama': kwargs['schema']=OpportunityProposalResponse.model_json_schema()
+    if provider in ('ollama','gemini'): kwargs['schema']=OpportunityProposalResponse.model_json_schema()
     for number,t in enumerate(themes,1):
         if t.get('review_status')=='rejected': continue
         obs=[]

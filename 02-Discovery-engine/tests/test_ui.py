@@ -17,6 +17,14 @@ def button(app, prefix):
     return next(x for x in app.button if x.label.startswith(prefix))
 
 
+
+def test_mentor_demo_dataset_loads_all_40_reviews(monkeypatch, tmp_path):
+    app=app_test(monkeypatch,tmp_path)
+    button(app,'Get started with your data').click().run()
+    button(app,'Load demo dataset').click().run()
+    assert not app.exception
+    assert any('Added 40 unique entries. 0 validation errors and 0 duplicates' in x.value for x in app.success)
+
 def test_new_visitor_can_find_upload_and_load_examples(monkeypatch, tmp_path):
     app=app_test(monkeypatch,tmp_path)
     assert not app.exception

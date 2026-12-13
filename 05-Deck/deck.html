@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Urban Company repeat booking — graduation project deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  /* 13.333in x 7.5in = standard 16:9 slide; every size is in pt and nothing is below 15pt */
+  @page { size: 960pt 540pt; margin: 0; }
+  :root { --slate:#2B2539; --oat:#EBE9E4; --paper:#F6F4F0; --coral:#EFC8C8; --sea:#BED3CC; --umber:#6A5858; --lime:#EEEFC8; --line:#D6D0C8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: 'Instrument Sans', Lato, 'DejaVu Sans', sans-serif; color: var(--slate); font-size: 15pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 960pt; height: 540pt; padding: 30pt 40pt 0; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: var(--paper); }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .kicker { font-size: 15pt; font-weight: 600; letter-spacing: .04em; color: var(--umber); text-transform: uppercase; }
+  h1 { font-family: 'Instrument Serif', 'DejaVu Serif', serif; font-weight: 400; font-size: 27pt; line-height: 1.12; margin: 4pt 0 15pt; max-width: 860pt; }
+  h3 { font-size: 15pt; font-weight: 700; margin-bottom: 5pt; }
+  p, li { font-size: 15pt; }
+  ul { padding-left: 16pt; } li { margin-bottom: 3pt; }
+  a { color: var(--slate); text-decoration: underline; text-underline-offset: 2pt; }
+  .foot { position: absolute; left: 40pt; right: 40pt; bottom: 12pt; display: flex; justify-content: space-between; font-size: 15pt; color: var(--umber); border-top: 1pt solid var(--line); padding-top: 5pt; }
+  .grid { display: grid; gap: 15pt; }
+  .card { background: #fff; border: 1pt solid var(--line); border-radius: 6pt; padding: 10pt 12pt; }
+  .tag { display: inline-block; font-size: 15pt; font-weight: 700; padding: 0 6pt; border-radius: 4pt; border: 1pt solid var(--slate); }
+  .lime { background: var(--lime); } .sea { background: var(--sea); } .coral { background: var(--coral); } .oat { background: var(--oat); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { font-size: 15pt; text-align: left; vertical-align: top; padding: 4pt 7pt; border-bottom: 1pt solid var(--line); }
+  th { font-weight: 700; border-bottom: 1.5pt solid var(--slate); }
+  .muted { color: var(--umber); }
+  .note { font-size: 15pt; color: var(--umber); }
+  b { font-weight: 700; }
+  /* title slide */
+  .cover { background: var(--slate); color: var(--oat); padding: 46pt 52pt; }
+  .cover h1 { color: #fff; font-size: 34pt; max-width: 800pt; margin: 10pt 0 15pt; }
+  .cover .kicker { color: var(--lime); }
+  .cover a { color: #fff; }
+  .cover .links { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 30pt; margin-top: 22pt; }
+  .cover .links div { font-size: 15pt; }
+  .cover .foot { color: #CFC8CF; border-top-color: #4A4258; }
+  /* funnel */
+  .funnel { display: flex; gap: 6pt; align-items: stretch; }
+  .step { flex: 1; background: #fff; border: 1pt solid var(--line); border-radius: 6pt; padding: 8pt; }
+  .step .n { font-size: 22pt; font-weight: 700; display: block; }
+  .arrow { align-self: center; font-size: 16pt; color: var(--umber); }
+  /* decomposition tree */
+  .chain { display: flex; gap: 6pt; align-items: stretch; margin: 6pt 0 12pt; }
+  .chain .box { flex: 1; border: 1.5pt solid var(--slate); border-radius: 6pt; padding: 8pt; background: #fff; }
+  .chain .op { align-self: center; font-size: 20pt; font-weight: 700; }
+  .chain .box.lime { background: var(--lime); }
+  .lever { font-size: 15pt; font-weight: 700; margin-top: 4pt; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="slide cover">
+  <div class="kicker">Urban Company · 90-day repeat booking · NextLeap PM graduation project</div>
+  <h1>Households come back when the next job feels dependable and easy to set up. Rebooking trusted professionals and planning several needs at once can help with both.</h1>
+  <p style="max-width:780pt">This is an unofficial student concept, not built or endorsed by Urban Company. Every claim in the deck links to its source artefact, and all links are public.</p>
+  <div class="links">
+    <div>▸ <a href="http://ec2-3-109-210-4.ap-south-1.compute.amazonaws.com/mvp/">Live MVP: “My Home” prototype</a></div>
+    <div>▸ <a href="http://ec2-3-109-210-4.ap-south-1.compute.amazonaws.com/">Live Discovery Engine (demo dataset built in)</a></div>
+    <div>▸ <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/interview.md">Interview notes (6 participants)</a></div>
+    <div>▸ <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/interview-discovery-synthesis.md">Interview + discovery synthesis</a></div>
+    <div>▸ <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/AI-evidence-log.md">AI discovery evidence log</a></div>
+    <div>▸ <a href="https://github.com/jithu2001/Urban-Company-GP-NL">Full project repository (code + data)</a></div>
+  </div>
+  <div class="foot"><span>Repeat-booking graduation project</span><span>1 / 10</span></div>
+</section>
+
+<!-- 2 · Metric decomposition -->
+<section class="slide">
+  <div class="kicker">Business metric decomposition</div>
+  <h1>The 90-day repeat rate only rises when a real need arises and the customer considers UC, chooses it and gets the job completed.</h1>
+  <p><b>Metric</b> = customers with a <b>completed</b> qualifying later booking within 90 days of their anchor ÷ customers in the monthly cohort.</p>
+  <div class="chain">
+    <div class="box"><h3>Eligible anchors</h3>First completed core-category booking in the month. InstaHelp is never an anchor.</div>
+    <div class="op">×</div>
+    <div class="box"><h3>A genuine need arises</h3>The same or any other category, within 90 days.<div class="lever">Not a product lever</div></div>
+    <div class="op">×</div>
+    <div class="box lime"><h3>UC is considered</h3>The customer thinks of UC for this need.<div class="lever">Lever: discovery</div></div>
+    <div class="op">×</div>
+    <div class="box lime"><h3>UC is chosen</h3>UC wins over a familiar alternative.<div class="lever">Lever: trust, effort</div></div>
+    <div class="op">×</div>
+    <div class="box lime"><h3>The job is completed</h3>Not cancelled. Redo, warranty and refunded jobs don't count.<div class="lever">Lever: reliability</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h3>Two ways to grow it</h3><ul><li><b>Same-category repeat:</b> the next deep clean is booked with confidence.</li><li><b>Cross-category repeat:</b> UC becomes the first call for plumbing, electrical and other needs.</li></ul></div>
+    <div class="card"><h3>Boundaries we kept</h3><ul><li>No pricing, discount, membership or professional-pay changes, as the brief requires.</li><li>Booking confirmation alone is not success; only completion counts.</li><li>We had no transaction data, so this is a structure without baseline numbers.</li></ul></div>
+  </div>
+  <div class="foot"><span>Shaded boxes are the steps a customer-side product can influence</span><span>2 / 10</span></div>
+</section>
+
+<!-- 3 · Discovery engine findings -->
+<section class="slide">
+  <div class="kicker">Discovery engine findings</div>
+  <h1>Public reviews show satisfaction and dependability worries side by side, but no theme is strong enough yet to rank.</h1>
+  <div class="funnel">
+    <div class="step"><span class="n">4,991</span>reviews and comments collected from 5 public sources</div><div class="arrow">→</div>
+    <div class="step"><span class="n">4,529</span>left after cleaning and de-duplication</div><div class="arrow">→</div>
+    <div class="step"><span class="n">122</span>examined by the AI in one session</div><div class="arrow">→</div>
+    <div class="step"><span class="n">50</span>English and about UC home services</div><div class="arrow">→</div>
+    <div class="step"><span class="n">24</span>usable customer entries</div><div class="arrow">→</div>
+    <div class="step"><span class="n">38</span>themes, 32 of them backed by a single entry</div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.25fr 1fr; margin-top:12pt">
+    <div class="card"><h3>What the evidence says</h3><ul>
+      <li><b>Satisfied customers still raise concerns:</b> <a href="https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&amp;reviewId=164bb6cc-460c-491f-915b-337a0b84f19c">“Cleaning is good”</a>, yet two professionals answered differently about the same job.</li>
+      <li><b>Dependability:</b> <a href="https://apps.apple.com/in/app/id1032480595">“Thrice the service has been cancelled just an hour before”</a> (App Store).</li>
+      <li><b>Booking friction:</b> “Cannot select services properly … a lot of time is spent unnecessarily” (App Store).</li>
+      <li>The engine's opportunity list came back <b>empty</b>, so the direction was chosen by hand, not by an AI ranking.</li></ul></div>
+    <div class="card"><h3>How far to trust the AI</h3><ul>
+      <li><b>56% field agreement</b> (91 of 162) with a 20-review hand-labelled set, from a development run on llama3.1:8b.</li>
+      <li>We rejected or narrowed 3 AI labels after reading the source text (see the evidence log).</li>
+      <li>We treat these themes as prompts for interviews, not as findings.</li></ul></div>
+  </div>
+  <div class="foot"><span>Sources: <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/theme_summary.csv">theme_summary.csv</a> · <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/AI-evidence-log.md">AI evidence log</a> · <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/cleaned_feedback.csv">cleaned_feedback.csv</a></span><span>3 / 10</span></div>
+</section>
+
+<!-- 4 · User research -->
+<section class="slide">
+  <div class="kicker">User research · 6 interviews</div>
+  <h1>Booking effort and local relationships shape how these customers choose providers.</h1>
+  <table>
+    <tr><th style="width:23%">Participant</th><th style="width:11%">UC bookings</th><th style="width:14%">Repeat in 90 days?</th><th>What they told us</th></tr>
+    <tr><td><b>A</b> · office upkeep</td><td>&gt;20</td><td><b>Yes</b></td><td>Some office-maintenance needs are missed when booking.</td></tr>
+    <tr><td><b>B</b> · household</td><td>4</td><td><b>Yes</b></td><td>Cleaning quality varies, so he spends time supervising.</td></tr>
+    <tr><td><b>C</b> · household</td><td>6</td><td><b>Yes</b></td><td>Also monitors cleaning because quality varies.</td></tr>
+    <tr><td><b>D</b> · household</td><td>2</td><td><b>No</b></td><td>Finds booking multiple electrical and plumbing issues difficult, so chooses local providers.</td></tr>
+    <tr><td><b>E</b> · household*</td><td>9</td><td><b>No</b></td><td>Uses regular domestic help and prefers an outside salon.</td></tr>
+    <tr><td><b>F</b> · Bengaluru</td><td>5</td><td><b>Rebooked†</b></td><td>Uses UC in Bengaluru; would choose known technicians in his hometown.</td></tr>
+  </table>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:8pt">
+    <div class="card sea"><b>Pattern:</b> supervision and booking several issues create effort; familiar local providers offer an alternative.</div>
+    <div class="card oat"><b>Caveats:</b> *E falls outside the six-month rule. †F reports a 90-day rebooking; completion is unconfirmed. All booking facts are reported.</div>
+  </div>
+  <div class="foot"><span>Source: <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/interview.md">interview notes</a> · <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/interview-discovery-synthesis.md">synthesis</a></span><span>4 / 10</span></div>
+</section>
+
+<!-- 5 · Target segment -->
+<section class="slide">
+  <div class="kicker">Chosen target segment</div>
+  <h1>Our target is households that have used UC deep cleaning and then face another genuine household need.</h1>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="card"><h3>Who they are</h3><ul><li>Have used UC deep cleaning at least once.</li><li>A new need comes up: the next clean, or plumbing, electrical or appliance work.</li><li>Dependability and the effort of finding or overseeing someone matter to them.</li></ul></div>
+    <div class="card"><h3>Why this segment</h3><ul><li>B, C and D report UC deep cleaning and different provider choices.</li><li>F uses UC for several needs in Bengaluru but would use known locals in his hometown.</li><li>F's prior deep-cleaning use and completed booking need confirmation.</li></ul></div>
+    <div class="card"><h3>Who we left out, and why</h3><ul><li><b>A</b> is an office buyer. We keep A as a contrast for multi-service booking.</li><li><b>E</b>'s last completed booking was over six months ago, outside the brief's eligibility.</li></ul></div>
+  </div>
+  <div class="card lime" style="margin-top:15pt"><b>Open question:</b> we couldn't size this segment without UC cohort data. Before scaling anything, recruit more households and confirm their 90-day status from real booking dates.</div>
+  <div class="foot"><span>Source: <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/interview-discovery-synthesis.md">interview + discovery synthesis, section 2</a></span><span>5 / 10</span></div>
+</section>
+
+<!-- 6 · Root cause & problem -->
+<section class="slide">
+  <div class="kicker">Root cause and problem definition</div>
+  <h1>Hypothesis: when the next need arises, customers doubt UC will be dependable without supervision, while a familiar alternative is one call away.</h1>
+  <div class="card" style="margin-bottom:12pt"><b>Problem statement:</b> a satisfactory UC service does not decide how a household handles its next need. Getting dependable work done feels like effort, because they must re-explain, supervise or risk a new professional. A known alternative feels easier, so the next booking leaks away from UC.</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="card"><h3>Root cause 1 · Consistency</h3>Quality varies between professionals, so customers supervise.<p class="muted" style="margin-top:4pt">Evidence: B, C, and a Play Store review.</p></div>
+    <div class="card"><h3>Root cause 2 · Familiar alternatives</h3>D uses known locals; F would call familiar technicians in his hometown.<p class="muted" style="margin-top:4pt">Evidence: D and F. Price changes are out of scope.</p></div>
+    <div class="card"><h3>Root cause 3 · Booking several needs</h3>D finds multiple electrical and plumbing issues hard to book and chooses local providers.<p class="muted" style="margin-top:4pt">Evidence: D (household), A (office).</p></div>
+  </div>
+  <p class="note" style="margin-top:12pt">What this does not prove: that these causes made anyone miss a 90-day repeat. B and C still return. It is a research-backed direction to test, not a proven root cause.</p>
+  <div class="foot"><span>Source: <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/interview.md">interview notes</a> · <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/interview-discovery-synthesis.md">synthesis</a></span><span>6 / 10</span></div>
+</section>
+
+<!-- 7 · Solution rationale -->
+<section class="slide">
+  <div class="kicker">Solution rationale</div>
+  <h1>The features aim to make rebooking and planning several needs easier; their impact remains to be tested.</h1>
+  <table>
+    <tr><th style="width:24%">Friction</th><th style="width:34%">What we built</th><th style="width:22%">Evidence behind it</th><th>Strength</th></tr>
+    <tr><td>Quality varies, so I supervise</td><td><b>Smart rebooking:</b> choose a past or saved professional and a simulated slot. No silent swaps.</td><td>B, C</td><td><b>Moderate</b></td></tr>
+    <tr><td>I re-explain things every visit</td><td><b>Service checklist:</b> tasks, preferences and instructions, prefilled next time.</td><td>B, C supervision</td><td><b>Moderate</b></td></tr>
+    <tr><td>Several needs are hard to book</td><td><b>AI service planner:</b> describe problems in plain words; get services, quantities and what isn't covered.</td><td>A (office), D (household)</td><td><b>Preliminary</b></td></tr>
+    <tr><td>Local people for other categories</td><td>The planner helps users review services for their stated needs.</td><td>D</td><td><b>To test</b></td></tr>
+  </table>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:10pt">
+    <div class="card"><b>Deliberately not built:</b> reminders and nudges (no evidence anyone wants them) and price levers (excluded by the brief).</div>
+    <div class="card"><b>Guardrails:</b> nothing is auto-booked; prices and slots come from the catalogue, never the AI; hazards show safety steps first.</div>
+  </div>
+  <div class="foot"><span>Source: <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/03-MVP-Prototype/README.md">MVP README</a></span><span>7 / 10</span></div>
+</section>
+
+<!-- 8 · MVP & user testing -->
+<section class="slide">
+  <div class="kicker">MVP and user testing</div>
+  <h1>Test participants liked the assistant and ratings, but wanted an easier way to schedule several services.</h1>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h3>What's built (<a href="http://ec2-3-109-210-4.ap-south-1.compute.amazonaws.com/mvp/">open the live MVP</a>)</h3><ul>
+      <li>A mobile web app with 15+ screens: Home, Trusted Professionals, AI planner, checklist, multi-service checkout, bookings and metrics.</li>
+      <li>Journey A: rebook a trusted professional. Journey B: describe several needs and plan services.</li>
+      <li>62 automated tests cover matching, availability, bookings and metrics.</li>
+      <li>All data is simulated. When the AI is unavailable, the planner switches to a labelled catalogue-match mode.</li></ul></div>
+    <div class="card"><h3>What participants reported</h3><ul>
+      <li>They felt the assistant made booking easier and valued visible professional ratings.</li>
+      <li>Users disliked choosing a separate slot for each service.</li>
+      <li>One participant wanted one professional for a day to fix multiple items.</li>
+      <li><b>Next:</b> explore shared scheduling, keeping availability and professional scope clear.</li></ul></div>
+  </div>
+  <p class="note" style="margin-top:12pt">Feedback is paraphrased. Participant IDs, eligibility, tasks and completion outcomes remain to be documented.</p>
+  <div class="foot"><span>Sources: <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/mvp-user-testing.md">user-test notes</a> · <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/03-MVP-Prototype/README.md">MVP README</a></span><span>8 / 10</span></div>
+</section>
+
+<!-- 9 · Success metrics -->
+<section class="slide">
+  <div class="kicker">Success metrics</div>
+  <h1>Success means more customers complete a repeat booking within 90 days. Feature metrics only matter if they lead there.</h1>
+  <div class="grid" style="grid-template-columns:1fr 1.25fr 1fr">
+    <div class="card lime"><h3>North star</h3><p><b>90-day qualifying repeat rate</b> for the target segment, treatment vs control in an A/B test, read from completed bookings.</p><p style="margin-top:6pt">Split by same-category and cross-category repeat.</p></div>
+    <div class="card"><h3>Leading metrics (already instrumented)</h3><ul>
+      <li>Preferred-professional rebooking conversion</li>
+      <li>Median time to complete a rebooking</li>
+      <li>AI recommendation acceptance rate</li>
+      <li>AI discovery-to-booking conversion</li>
+      <li>Cross-category booking conversion</li>
+      <li>Planner requirement coverage</li>
+      <li>Checklist adoption</li></ul></div>
+    <div class="card coral"><h3>Guardrails: must not worsen</h3><ul>
+      <li>Booking cancellation rate</li>
+      <li>Preferred professional unavailable rate</li>
+      <li>Redo, complaint and refund rate</li>
+      <li>Services removed after the AI suggests them, as an upsell signal</li></ul></div>
+  </div>
+  <p class="note" style="margin-top:12pt">Every metric's formula and denominator is shown on the MVP's Metrics page. Today it counts prototype clicks only, not real retention.</p>
+  <div class="foot"><span>Formulas: <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/03-MVP-Prototype/README.md#11-product-metrics-and-events">MVP README, section 11</a></span><span>9 / 10</span></div>
+</section>
+
+<!-- 10 · Risks & limitations -->
+<section class="slide">
+  <div class="kicker">Risks and limitations</div>
+  <h1>The evidence is directional: small, self-selected samples and no cohort data mean impact is still unproven.</h1>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h3>Evidence limits</h3><ul>
+      <li>Public reviews are self-selected and complaint-heavy, and silent non-returners are missing. Only 24 entries were usable, in English only.</li>
+      <li>Six interviews include one office user and one outside the six-month rule. F's completion and segment fit need confirmation.</li>
+      <li>The AI engine agreed with human labels on only 56% of fields, and several labels needed manual correction.</li>
+      <li>There is no UC transaction data, so we have no baseline, segment size or effect size.</li></ul></div>
+    <div class="card"><h3>Product risks</h3><ul>
+      <li><b>A favourite professional is unavailable:</b> disappointment instead of a booking. We mitigate with honest next dates and “notify me”.</li>
+      <li><b>Wrong or missed AI suggestions:</b> requirements stay listed and nothing is auto-booked.</li>
+      <li><b>Perceived upselling:</b> the AI cannot add prices or services that aren't in the catalogue.</li>
+      <li><b>Demand concentrates on top professionals,</b> which strains supply.</li></ul></div>
+  </div>
+  <div class="card lime" style="margin-top:12pt"><b>Next steps:</b> document test participants and tasks, complete eligible interviews, verify booking dates and test shared scheduling before rollout.</div>
+  <div class="foot"><span>Full caveats: <a href="https://github.com/jithu2001/Urban-Company-GP-NL/blob/main/04-User-Research/interview-discovery-synthesis.md">synthesis, section 6</a></span><span>10 / 10</span></div>
+</section>
+
+</body>
+</html>

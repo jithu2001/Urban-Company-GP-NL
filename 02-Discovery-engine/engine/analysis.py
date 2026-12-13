@@ -182,7 +182,7 @@ def process(store, rows, provider, model, batch_size=5, session_limit=50, secret
             prompt_rows=[{k:r.get(k,'') for k in RAW_FIELDS} for r in batch]
             for validation_attempt in range(2):
                 kwargs={'secrets':secrets}
-                if provider=='ollama': kwargs['schema']=ExtractionResponse.model_json_schema()
+                if provider in ('ollama','gemini'): kwargs['schema']=ExtractionResponse.model_json_schema()
                 payload,usage=requester(provider,model,PROMPT,{'reviews':prompt_rows},**kwargs)
                 summary['input_tokens']+=usage.get('input_tokens',0) or 0
                 summary['output_tokens']+=usage.get('output_tokens',0) or 0

@@ -37,7 +37,7 @@ def screen_scope(rows,provider,model,*,secrets=None,requester=request_json):
             pending.append({k:row.get(k,'') for k in ('review_id','review_text','title','context')})
     if pending:
         kwargs={'secrets':secrets}
-        if provider=='ollama': kwargs['schema']=ScopeResponse.model_json_schema()
+        if provider in ('ollama','gemini'): kwargs['schema']=ScopeResponse.model_json_schema()
         response,tokens=requester(provider,model,SCOPE_PROMPT,{'scope_reviews':pending},**kwargs)
         parsed=ScopeResponse.model_validate(response)
         ids=[x.review_id for x in parsed.items]

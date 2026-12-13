@@ -63,7 +63,7 @@ feedback_exclusions=[r for r in exclusions if r.get('exclusion_scope')!='theme e
 opportunity_rows=opportunities(themes,results)
 max_rows=integer_env('MAX_UPLOAD_ROWS',10000)
 max_bytes=integer_env('MAX_UPLOAD_MB',10)*1024*1024
-session_limit=integer_env('SESSION_ANALYSIS_LIMIT',50)
+session_limit=integer_env('SESSION_ANALYSIS_LIMIT',30)
 
 def safe_secrets():
     try: return st.secrets
@@ -134,6 +134,8 @@ def render_filters(rows, key_prefix):
 
 def schema_guide():
     table([{'Column':name,'Required':'Yes' if SCHEMA_DESCRIPTIONS[name][2] else 'No','Description':SCHEMA_DESCRIPTIONS[name][0],'Example':SCHEMA_DESCRIPTIONS[name][1]} for name in RAW_FIELDS])
+
+DEMO_PATH=ROOT/'data'/'samples'/'mentor_demo.csv'
 
 def synthetic():
     return [dict(zip(RAW_FIELDS,x)) for x in [
@@ -309,21 +311,29 @@ elif page=='Data Upload':
         a,b=st.columns(2)
         with a: download('Download blank CSV template',[],'feedback_template.csv',RAW_FIELDS)
         with b: download('Download example CSV',synthetic(),'synthetic_feedback.csv',RAW_FIELDS)
-    with st.expander('Try the example dataset'):
-        st.write('These three reviews are **made-up examples** for learning the flow. They have not been analyzed yet.')
-        table(synthetic())
-        can_load=True
-        if records:
-            st.caption('Loading examples replaces your current dataset and removes its discovered themes from this session.')
-            can_load=st.checkbox('Replace my current dataset with the examples',key='confirm_synthetic')
-        if st.button('Load example reviews',disabled=not can_load):
-            blob=csv_bytes(synthetic(),RAW_FIELDS)
-            parsed,errors,n=parse_files([('synthetic.csv',blob)],max_bytes,max_rows)
+    with st.expander('Try the example dataset',expanded=not records):
+        def load_example(name,blob):
+            parsed,errors,n=parse_files([(name,blob)],max_bytes,max_rows)
             unique,dupes=deduplicate(parsed); store.replace(unique,dupes)
             store.set_metadata('upload_counts',{'raw':n,'valid':len(parsed)})
             store.set_metadata('raw_sources',dict(Counter(r['source'] for r in parsed)))
             store.set_metadata('upload_errors',errors); store.set_metadata('all_upload_errors',errors); st.session_state.last_upload={'accepted':len(unique),'rejected':len(errors),'duplicate':len(dupes),'raw':n}
             st.session_state.pop('analysis_summary',None); st.session_state.pop('theme_last_run',None); st.rerun()
+        can_load=True
+        if records:
+            st.caption('Loading an example replaces your current dataset and removes its discovered themes from this session.')
+            can_load=st.checkbox('Replace my current dataset with the examples',key='confirm_synthetic')
+        st.markdown('**Demo dataset: 40 real public reviews** (recommended)')
+        st.caption('Hand-picked from the Play Store, App Store, YouTube, Reddit and ConsumerComplaints.in collection. '
+                   'Several topics come up more than once (cancellations, cleaning quality, AC upselling, pest control, '
+                   'hidden charges, support), so themes have something to find. Three entries are deliberately set aside by the screens: '
+                   'one Hinglish comment, one InstaHelp review and one from a service professional. Names of professionals are masked.')
+        demo=DEMO_PATH.read_bytes() if DEMO_PATH.exists() else b''
+        if st.button('Load demo dataset  →',type='primary',disabled=not can_load or not demo): load_example('mentor_demo.csv',demo)
+        st.markdown('**Or three made-up reviews** to click through the flow quickly')
+        st.write('These three reviews are **made-up examples** for learning the flow. They have not been analyzed yet.')
+        table(synthetic())
+        if st.button('Load example reviews',disabled=not can_load): load_example('synthetic.csv',csv_bytes(synthetic(),RAW_FIELDS))
 
 elif page=='Analysis Workspace':
     if not records:
