@@ -1,5 +1,6 @@
 import type { AppState, Booking, Cart } from '../types';
-import { getService } from '../data/catalogue';
+import { clampQuantity, getService, linePrice } from '../data/catalogue';
+import { cleanChecklist, isEmptyChecklist } from './checklist';
 import { getPro } from '../data/seed';
 import { isSlotAvailable, takenBy, validateCart } from './availability';
 import { daysBetween, today } from './date';
@@ -28,8 +29,13 @@ export function confirmCart(state: AppState, cart: Cart, now = new Date()): { st
   const known = knownCategories(state.bookings);
   const prev = new Set(state.bookings.filter((b) => b.status === 'completed').map((b) => b.proId));
   const created: Booking[] = [];
+  const checklistPrefs = { ...state.checklistPrefs };
   for (const item of cart.items) {
     const service = getService(item.serviceId);
+    const quantity = clampQuantity(service.id, item.quantity ?? 1);
+    const checklist = item.checklist ? cleanChecklist(service.id, item.checklist) : undefined;
+    const hasChecklist = !isEmptyChecklist(checklist);
+    if (hasChecklist && item.rememberChecklist !== false) checklistPrefs[service.id] = checklist!;
     const booking: Booking = {
       id: uid('bk'),
       ref: newRef([...state.bookings, ...created]),
@@ -38,7 +44,9 @@ export function confirmCart(state: AppState, cart: Cart, now = new Date()): { st
       date: item.date!,
       time: item.time!,
       status: 'upcoming',
-      price: service.priceFrom,
+      price: linePrice(service.id, quantity),
+      quantity,
+      ...(hasChecklist ? { checklist } : {}),
       details: item.details.trim(),
       createdAt: now.toISOString(),
       source: cart.source,
@@ -57,6 +65,9 @@ export function confirmCart(state: AppState, cart: Cart, now = new Date()): { st
         newCategory: !known.has(service.categoryId),
         withPreviousPro,
         price: booking.price,
+        quantity,
+        hasChecklist,
+        checklistPrefilled: !!item.checklistPrefilled,
       },
     });
     if (cart.source === 'rebook') {
@@ -67,7 +78,7 @@ export function confirmCart(state: AppState, cart: Cart, now = new Date()): { st
       });
     }
   }
-  return { state: { ...state, bookings: [...created, ...state.bookings], cart: null }, created };
+  return { state: { ...state, bookings: [...created, ...state.bookings], cart: null, checklistPrefs }, created };
 }
 
 function update(state: AppState, id: string, fn: (b: Booking) => Booking): AppState {

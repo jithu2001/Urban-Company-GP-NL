@@ -26,13 +26,14 @@ const env = {
 
 const catalogue = JSON.parse(readFileSync(join(root, 'src/data/catalogue.json'), 'utf8'));
 const serviceIds = new Set(catalogue.services.map((s) => s.id));
+const perUnit = new Set(catalogue.services.filter((s) => s.unit).map((s) => s.id));
 const catalogueForPrompt = catalogue.services
-  .map((s) => `- ${s.id} | ${s.name} | ${s.categoryId} | problems: ${s.problems.join('; ')}`)
+  .map((s) => `- ${s.id} | ${s.name} | ${s.categoryId} | ${s.unit ? `priced per ${s.unit}` : 'one visit'} | problems: ${s.problems.join('; ')}`)
   .join('\n');
 
 export const SYSTEM_PROMPT = `You map a customer's description of household problems to services from a fixed catalogue for a home-services app in India.
 
-Catalogue (id | name | category | problems it covers):
+Catalogue (id | name | category | pricing unit | problems it covers):
 ${catalogueForPrompt}
 
 Rules:
@@ -43,9 +44,11 @@ Rules:
 - Do not diagnose. Phrase reasons as what the service checks or does, e.g. "A technician will inspect the AC and quote before any repair".
 - Understand informal English, Hinglish and spelling mistakes.
 - Never suggest extra services the customer did not ask about.
+- Every requirement the customer mentions must appear in exactly one of the three arrays; never drop one.
+- "quantity" is the number of units the customer stated for a service priced per unit (e.g. "2 ACs" -> 2). Use 1 when no number is given and for services priced per visit. Never infer a number from durations or home size (3 days, 2 BHK).
 
 Respond with JSON only:
-{"recommendations":[{"serviceId":"","issue":"customer's words, short","reason":"one sentence"}],
+{"recommendations":[{"serviceId":"","issue":"customer's words, short","reason":"one sentence","quantity":1}],
  "clarifications":[{"question":"","context":"the vague issue","options":[{"label":"","serviceId":"" ,"issue":""}]}],
  "unsupported":[{"text":"","reason":""}]}`;
 
@@ -71,8 +74,16 @@ export async function recommend(text, fetchImpl = fetch) {
     const data = await res.json();
     const content = data?.choices?.[0]?.message?.content ?? '';
     const parsed = JSON.parse(String(content).replace(/^```(?:json)?\s*|\s*```$/g, ''));
-    // Server-side guard; the client validates again.
-    parsed.recommendations = (Array.isArray(parsed.recommendations) ? parsed.recommendations : []).filter((r) => serviceIds.has(r?.serviceId));
+    // Server-side guard; the client validates again. Unknown services become unsupported requirements, never silently dropped.
+    const recs = Array.isArray(parsed.recommendations) ? parsed.recommendations : [];
+    parsed.unsupported = [
+      ...(Array.isArray(parsed.unsupported) ? parsed.unsupported : []),
+      ...recs.filter((r) => !serviceIds.has(r?.serviceId)).map((r) => ({ text: String(r?.issue ?? 'Described issue'), reason: 'We could not match this to a service in our catalogue.' })),
+    ];
+    parsed.recommendations = recs.filter((r) => serviceIds.has(r?.serviceId)).map((r) => {
+      const q = Math.round(Number(r.quantity));
+      return { ...r, quantity: perUnit.has(r.serviceId) && Number.isFinite(q) ? Math.min(10, Math.max(1, q)) : 1 };
+    });
     return parsed;
   } finally {
     clearTimeout(timer);

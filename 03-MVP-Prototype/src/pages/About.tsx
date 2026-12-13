@@ -38,13 +38,16 @@ export function AboutPage() {
           'H1 · Customers may prefer familiar professionals and find it hard to rebook them.',
           'H2 · Customers may not know which service category or package matches their household problem.',
           'H3 · Customers may not associate the platform with all of their household service needs.',
+          'H4 · Customers re-explain the same expectations every visit and feel they must supervise the professional, because what a package covers is unclear.',
+          'H5 · Booking several jobs takes many separate flows, and missing requirements are only discovered when the professional arrives.',
         ]} />
       </Section>
 
       <Section title="What the MVP changes">
         <List items={[
           'Smart rebooking: an enhancement to existing rebooking — trusted professionals, their real next slot, and honest handling when they are unavailable (never silently swapped).',
-          'Home assistant: describe several problems in plain words; get catalogue services, clarifying questions and safety guidance. Nothing is booked automatically.',
+          'AI service planner: describe several jobs (with quantities) in one box; every requirement is listed as planned, not selected, removed or not available. Services, prices and slots come only from the catalogue and the booking engine. Nothing is booked automatically.',
+          'Personalized service checklist: see what each service includes and excludes, star the tasks that matter, add preferences and instructions. Requests outside the service suggest the right extra service instead of being silently included. Saved per service and prefilled (editable) next time, including on smart rebooking.',
         ]} />
       </Section>
 
@@ -64,6 +67,7 @@ export function AboutPage() {
           'No pricing changes; prices shown are fixed demo prices.',
           'No changes to professional earnings, schedules or allocation policies.',
           'No artificial demand or automatic bookings; AI suggestions need explicit confirmation.',
+          'Quantities only multiply the listed per-unit price (per AC, per tap); inspection visits and packages stay one visit.',
         ]} />
       </Section>
 
@@ -74,6 +78,8 @@ export function AboutPage() {
             'No customer interviews, surveys or experiments are reported here, and no retention improvement is claimed.',
             'The metrics page measures interactions inside this prototype only. Real 90-day repeat impact needs longitudinal transaction data and a controlled experiment.',
             'Availability, professionals and prices are simulated and do not reflect real supply.',
+            'Slot length does not grow with quantity in this demo; a real system would block a longer visit for 3 ACs.',
+            'Out-of-scope detection uses the catalogue keyword matcher on the instructions, so it can miss unusual phrasing.',
             'Professional photos are generic placeholder portraits (randomuser.me) and do not depict the named professionals.',
           ]} />
         </Section>

@@ -1,10 +1,11 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, ChevronRight, Clock, Info } from 'lucide-react';
+import { ChevronRight, Clock, Info } from 'lucide-react';
 import { useStore } from '../state/store';
 import { categories, services, servicesIn } from '../data/catalogue';
 import { eligiblePros, previousProIds, takenBy } from '../lib/availability';
 import { formatDuration, formatPrice } from '../lib/date';
 import { ProRow, ServiceThumb } from '../components/booking';
+import { ScopeLists } from '../components/checklist';
 import { Button, CATEGORY_ICONS, Img, Notice, PageHeader, Section, StickyFooter } from '../components/ui';
 import { NotFoundPage } from './NotFound';
 
@@ -69,9 +70,7 @@ export function ServiceDetailsPage() {
           )}
         </div>
         <Section title="What’s included">
-          <ul className="space-y-2">
-            {s.includes.map((i) => <li key={i} className="flex gap-2 text-sm"><CheckCircle2 aria-hidden className="h-4 w-4 shrink-0 text-emerald-600" />{i}</li>)}
-          </ul>
+          <ScopeLists serviceId={s.id} />
         </Section>
         <Section title="Helps with">
           <div className="flex flex-wrap gap-2">{s.problems.map((p) => <span key={p} className="rounded-full bg-neutral-100 px-3 py-1 text-xs">{p}</span>)}</div>

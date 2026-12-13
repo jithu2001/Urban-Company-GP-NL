@@ -10,7 +10,10 @@ interface Store {
   toggleSaved: (proId: string) => void;
   requestNotify: (proId: string, serviceId: string, flowId?: string) => void;
   startCart: (source: Cart['source'], items: Omit<CartItem, 'key'>[], flowId?: string) => Cart;
+  /** Add one more service to the cart in progress (e.g. an out-of-scope request); returns its key. */
+  addCartItem: (item: Omit<CartItem, 'key'>) => string | null;
   updateCartItem: (key: string, patch: Partial<CartItem>) => void;
+  forgetChecklist: (serviceId: string) => void;
   removeCartItem: (key: string) => void;
   clearCart: () => void;
   confirm: () => Booking[];
@@ -23,6 +26,14 @@ interface Store {
 }
 
 const Ctx = createContext<Store | null>(null);
+
+/** Give a new cart item a key and, if the customer saved a checklist for this service, prefill it (editable). */
+function withSavedChecklist(state: AppState, item: Omit<CartItem, 'key'>, flowId: string): CartItem {
+  const saved = state.checklistPrefs[item.serviceId];
+  if (item.checklist || !saved) return { ...item, key: uid('item') };
+  track('checklist_prefilled', { flowId, props: { serviceId: item.serviceId, priorities: saved.priorities.length, preferences: saved.preferences.length, hasInstructions: !!saved.instructions } });
+  return { ...item, key: uid('item'), checklist: saved, checklistPrefilled: true };
+}
 
 export function StoreProvider({ children, initial }: { children: ReactNode; initial?: AppState }) {
   const [state, setState] = useState<AppState>(() => initial ?? loadState());
@@ -40,10 +51,22 @@ export function StoreProvider({ children, initial }: { children: ReactNode; init
       setState((s) => ({ ...s, notifyRequests: [...s.notifyRequests.filter((n) => n.proId !== proId), { proId, serviceId, requestedAt: new Date().toISOString() }] }));
     },
     startCart: (source, items, flowId) => {
-      const cart: Cart = { flowId: flowId ?? uid('flow'), source, startedAt: new Date().toISOString(), items: items.map((i) => ({ ...i, key: uid('item') })) };
+      const id = flowId ?? uid('flow');
+      const cart: Cart = { flowId: id, source, startedAt: new Date().toISOString(), items: items.map((i) => withSavedChecklist(state, i, id)) };
       setState((s) => ({ ...s, cart }));
       return cart;
     },
+    addCartItem: (item) => {
+      if (!state.cart) return null;
+      const added = withSavedChecklist(state, item, state.cart.flowId);
+      setState((s) => (s.cart ? { ...s, cart: { ...s.cart, items: [...s.cart.items, added] } } : s));
+      return added.key;
+    },
+    forgetChecklist: (serviceId) => setState((s) => {
+      const { [serviceId]: _, ...rest } = s.checklistPrefs;
+      void _;
+      return { ...s, checklistPrefs: rest };
+    }),
     updateCartItem: (key, patch) =>
       setState((s) => (s.cart ? { ...s, cart: { ...s.cart, items: s.cart.items.map((i) => (i.key === key ? { ...i, ...patch } : i)) } } : s)),
     removeCartItem: (key) => setState((s) => (s.cart ? { ...s, cart: { ...s.cart, items: s.cart.items.filter((i) => i.key !== key) } } : s)),

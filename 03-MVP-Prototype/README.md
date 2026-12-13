@@ -33,6 +33,8 @@ Customers who had a satisfactory previous service and later have another genuine
 - **H1:** Customers may prefer familiar professionals and find it hard to rebook them.
 - **H2:** Customers may not know which service category or package matches their problem.
 - **H3:** Customers may not associate the platform with all their household needs.
+- **H4:** Customers re-explain the same expectations every visit and feel they must supervise the professional, because what a package covers is unclear.
+- **H5:** Booking several jobs takes many separate flows, and missing requirements are only discovered when the professional arrives.
 
 Earlier phases of this repository (`01-Gathering`, `02-Discovery-engine`) reviewed public customer reviews to form these hypotheses. Those are indicative signals, not validated findings. No interviews, surveys or retention results are claimed.
 
@@ -54,10 +56,11 @@ Earlier phases of this repository (`01-Gathering`, `02-Discovery-engine`) review
 | 4 | Service Details (and category list) | `#/services/:id`, `#/category/:id` |
 | 5 | AI Home Assistant input (new, edit description, add requirement) | `#/assistant` |
 | 6 | AI Clarification | `#/assistant/clarify` |
-| 7 | AI Service Recommendations (confirm, change, remove, details, unsupported, safety) | `#/assistant/results` |
+| 7 | AI Service Planner results (requirements list, quantities, included/not included, change, remove/restore, add from catalogue, unsupported, safety) | `#/assistant/results` |
 | 8 | Professional Selection (previous vs another available professional) | `#/book/:item/professional` |
 | 9 | Date & Time Selection (unavailable handling, notify me, prefilled notes) | `#/book/:item/slot` |
-| 10 | Multi-Service Booking Summary (simulated checkout) | `#/checkout` |
+| 10 | Multi-Service Booking Summary (simulated checkout, quantities, checklist per service, requirements not booked) | `#/checkout` |
+| 10a | Service Checklist (included/not included, mark important tasks, preferences, instructions, out-of-scope suggestions) | `#/book/:item/checklist` |
 | 11 | Booking Confirmation | `#/confirmation` |
 | 12 | Booking History (Upcoming, Completed, Cancelled) | `#/bookings` |
 | 13 | Booking Details (reschedule, cancel, simulate completion, book again, save) | `#/bookings/:id` |
@@ -71,6 +74,23 @@ Earlier phases of this repository (`01-Gathering`, `02-Discovery-engine`) review
 - His next available date is shown.
 - You can book that date, choose another professional, or ask to be notified.
 - Unavailable dates are struck through and can't be selected.
+
+### Personalized service checklist
+
+- Every service lists what it **includes** and what it **does not include** (service page, planner cards, checklist, booking details). Each exclusion names the catalogue service that does cover it.
+- From the booking summary, **Add tasks, preferences & instructions** opens the checklist. The customer stars the included tasks that matter most, picks category preferences (for cleaning: mild products, pet-safe, floors left dry…), and writes instructions.
+- Instructions are run through the catalogue matcher. A request outside the service (e.g. "also fix the leaking tap" on a bathroom clean) shows *"isn't part of Bathroom Deep Cleaning — it needs Tap & Leak Repair"* with **Add** or **Keep as a note**. Nothing is added silently; the summary keeps warning until it is resolved.
+- On confirm, the checklist is stored on the booking and saved as the default for that service (opt-out per booking). The next booking of that service, from any entry point including **Book again**, is prefilled and marked *From last time*, with **Start fresh**.
+- The confirmed checklist is shown on the confirmation screen and in booking details.
+
+### AI service planner
+
+- One text box for several jobs, with quantities: *"Service 2 ACs before summer, deep clean both bathrooms and paint the bedroom"*.
+- Each requirement is extracted and mapped to a catalogue service with a quantity. Quantities apply only to per-unit services (per AC, per tap); inspection visits and packages stay at one, and durations or home sizes ("3 days", "2 BHK") are never read as quantities. LLM quantities are clamped on the server and again in the browser.
+- **Your requirements** lists every requirement and where it went: planned, not selected, removed (with **Restore**), skipped question, or not available. Nothing disappears silently.
+- Cards show quantity steppers, prices (catalogue price × quantity), and included / not included. Customers can change, remove, restore and **add any catalogue service**.
+- Continue goes to the existing summary: a professional (previous professionals first) and an independent date/time per service, the checklist per service, a consolidated price list and total, and a **Not in this booking** list.
+- Services, prices and availability always come from the catalogue and the booking engine, never from the model.
 
 ## 6. Architecture
 
@@ -193,6 +213,8 @@ All metrics are computed on `#/metrics` from the local event log, from real inte
 | Cross-category booking conversion | assistant flows with a booking in a category never booked before ÷ assistant flows submitted |
 | Unavailable preferred-professional rate | rebooking flows with `preferred_professional_unavailable` ÷ rebooking flows started |
 | Booking cancellation rate | `booking_cancelled` ÷ `booking_confirmed` |
+| Service checklist adoption | confirmed bookings with marked tasks, preferences or instructions ÷ confirmed bookings |
+| Planner requirement coverage | requirements matched to a service ÷ requirements identified (matched + clarifications + unsupported), per planner run |
 
 A professional is "unavailable" when they have no open slot in the next 7 days.
 
@@ -226,6 +248,16 @@ Every event records:
 | `booking_confirmed` | per booking record created |
 | `service_completed_simulated` | the demo-only completion action is used |
 | `booking_cancelled` | a booking is cancelled (with a reason) |
+| `checklist_opened` | the service checklist opens (`prefilled`, `source`) |
+| `checklist_prefilled` | a new cart item is prefilled from saved preferences |
+| `checklist_saved` | the checklist is saved (counts, `wasPrefilled`, `edited`, `remember`) |
+| `out_of_scope_suggested` | instructions ask for work another service covers |
+| `out_of_scope_service_added` | the suggested service is added (`via`: instructions, exclusion, checkout) |
+| `clarification_skipped` | a clarifying question is skipped (the requirement stays listed) |
+| `recommendation_added` | a service is added from the catalogue or an exclusion, or a removed one is restored |
+| `recommendation_quantity_changed` | a quantity stepper is used (`where`: plan or checkout) |
+
+`services_recommended` also carries `requirements`, `matchedRequirements` and `units`; `booking_confirmed` carries `quantity`, `hasChecklist` and `checklistPrefilled`.
 
 The metrics page also shows a **90-day window** for the demo customer: the anchor, completed qualifying repeats, and pending (confirmed but not completed) bookings. This is n = 1 and illustrative only. Real 90-day impact needs longitudinal transaction data and a controlled experiment.
 
@@ -248,16 +280,27 @@ The metrics page also shows a **90-day window** for the demo customer: the ancho
    4. Tap **Continue**.
    5. Choose a professional and a slot for each service. Ramesh appears under "previous professional" for AC.
    6. Confirm all bookings, then open Booking History.
-4. **Safety.** Type *"I smell gas near the stove and the hall switch is sparking"*.
-5. **Manage bookings.** Open an upcoming booking and try **Reschedule**, **Cancel**, and the demo-only **Simulate service completion**.
-6. **Metrics.** Go to Profile → **Product metrics** and check the formulas, denominators and raw events.
-7. **Reset.** Profile → **Reset demo data** restores the seed and clears all analytics events.
+4. **Service checklist.**
+   1. Tap **Book again** on Sunita Devi, pick a slot, **Continue**.
+   2. The summary shows 2 bathrooms and her saved checklist, marked *From last time*. Tap it.
+   3. Star another task, then type *"Please also fix the leaking tap"*. Tap **Add Tap & Leak Repair**, then **Save checklist**.
+   4. Pick a plumber and slot for the new item, confirm, and open the bathroom booking to see the checklist.
+5. **AI service planner.**
+   1. Type *"Service 2 ACs before summer, deep clean both bathrooms and paint the bedroom"*.
+   2. Check **Your requirements**: painting is listed as not available. Quantities read 2 ACs and 2 bathrooms.
+   3. Change a quantity, remove and restore a service, open *What's included and not included*, and **Add a service from the catalogue**.
+   4. Continue: the summary has a professional and slot per service, the total, and the *Not in this booking* list.
+6. **Safety.** Type *"I smell gas near the stove and the hall switch is sparking"*.
+7. **Manage bookings.** Open an upcoming booking and try **Reschedule**, **Cancel**, and the demo-only **Simulate service completion**.
+8. **Metrics.** Go to Profile → **Product metrics** and check the formulas, denominators and raw events.
+9. **Reset.** Profile → **Reset demo data** restores the seed and clears all analytics events.
 
 ## 13. Known limitations
 
 - All data is simulated and kept in one browser's `localStorage`. There is no backend database, no authentication and no multi-device sync.
 - Availability is a deterministic simulation. Only the demo customer's own bookings block slots.
-- The services have no quantity selection. "2 ACs" is captured in notes, and the price shown is the per-unit starting price.
+- Quantity multiplies the per-unit price only; slot length does not grow with quantity in this simulation.
+- Out-of-scope detection reuses the keyword matcher on instructions, so unusual phrasing can be missed. Preferences are a fixed list per category.
 - The fallback matcher is keyword-based. It handles common phrasing and typos but not every way people describe problems. Hinglish support is minimal without the LLM.
 - The live LLM path has not been run against a real key in this repository (stub-tested only).
 - Notifications are simulated; nothing is sent.
@@ -267,7 +310,7 @@ The metrics page also shows a **90-day window** for the demo customer: the ancho
 ## 14. Future enhancements
 
 - Run a real experiment: A/B the trusted-professionals rail and the assistant against the current app, and read 90-day repeat rates from transaction data.
-- Add quantity and add-on selection, and multiple addresses.
+- Add multiple addresses, and share the checklist with the professional's app so they can confirm each task.
 - Let professionals opt in to share availability; feed notify-me alerts from real roster changes.
 - Add assistant evaluation: a labelled golden set of household descriptions to track precision and recall of service matching across model versions.
 - Add voice and regional-language input.
@@ -275,14 +318,15 @@ The metrics page also shows a **90-day window** for the demo customer: the ancho
 
 ## 15. Tests
 
-`npm test` runs 47 Vitest tests:
+`npm test` runs 62 Vitest tests:
 
 | Area | File |
 |---|---|
-| Multi-issue matching, typos, duplicates, unsupported requests, clarifications, safety | `tests/matcher.test.ts` |
+| Multi-issue matching, typos, duplicates, quantities, unsupported requests, clarifications, safety | `tests/matcher.test.ts` |
+| Checklist cleaning, out-of-scope suggestions, saving and prefill defaults, quantity pricing and LLM quantity clamping | `tests/checklist.test.ts` |
 | LLM payload validation, the fallback modes, input validation | `tests/assistant.test.ts` |
 | Professional eligibility, leave, unavailable or taken slot validation, cart conflicts | `tests/availability.test.ts` |
 | Booking creation, persistence, double-submit protection, cancel, reschedule, simulated completion, the 90-day window | `tests/bookings.test.ts` |
 | Event tracking fields and every metric formula | `tests/metrics.test.ts` |
 | Server: 503 without a key, filtering of invented IDs | `tests/server.test.js` |
-| UI integration: Journey A (incl. persistence and unavailable pro) and Journey B (incl. recommendation confirmation) | `tests/journeys.test.tsx` |
+| UI integration: Journey A (incl. persistence and unavailable pro), Journey B (incl. recommendation confirmation), checklist with smart rebooking, and the planner (quantities, requirements, add/remove/restore, multi-service confirm) | `tests/journeys.test.tsx` |

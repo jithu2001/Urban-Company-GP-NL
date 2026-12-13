@@ -64,6 +64,15 @@ export function computeMetrics(events: AnalyticsEvent[]): Metric[] {
   const aiNewCategory = flowsWith(events, 'booking_confirmed', (e) => e.props.source === 'ai' && e.props.newCategory === true && aiFlows.has(e.flowId!));
 
   const confirmed = count(events, 'booking_confirmed');
+  const withChecklist = count(events, 'booking_confirmed', (e) => e.props.hasChecklist === true);
+  // Planner coverage: of every requirement the planner identified, how many ended up mapped to a catalogue service.
+  let reqTotal = 0;
+  let reqMatched = 0;
+  for (const e of events) {
+    if (e.name !== 'services_recommended' || typeof e.props.requirements !== 'number') continue;
+    reqTotal += e.props.requirements;
+    reqMatched += Number(e.props.matchedRequirements ?? 0);
+  }
   const cancelled = count(events, 'booking_cancelled');
 
   return [
@@ -102,6 +111,18 @@ export function computeMetrics(events: AnalyticsEvent[]): Metric[] {
       formula: 'Rebooking flows where the preferred professional had no slot in 7 days ÷ rebooking flows started',
       numerator: unavailable.size, denominator: rebookFlows.size, value: ratio(unavailable.size, rebookFlows.size),
       why: 'Supply guardrail: a high rate means rebooking promises customers something supply cannot meet.',
+    },
+    {
+      id: 'checklist-adoption', name: 'Service checklist adoption', unit: 'percent',
+      formula: 'Confirmed bookings carrying marked tasks, preferences or instructions ÷ confirmed bookings',
+      numerator: withChecklist, denominator: confirmed, value: ratio(withChecklist, confirmed),
+      why: 'Tests hypothesis 4: customers want to state expectations once instead of re-explaining and supervising every visit.',
+    },
+    {
+      id: 'planner-coverage', name: 'Planner requirement coverage', unit: 'percent',
+      formula: 'Requirements matched to a catalogue service ÷ requirements identified (matched + clarifications + unsupported), per planner run',
+      numerator: reqMatched, denominator: reqTotal, value: ratio(reqMatched, reqTotal),
+      why: 'Completeness guardrail: unmatched requirements are what customers would otherwise discover when the professional arrives.',
     },
     {
       id: 'cancellation', name: 'Booking cancellation rate', unit: 'percent',

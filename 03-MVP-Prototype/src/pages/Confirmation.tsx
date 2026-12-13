@@ -2,6 +2,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { useStore } from '../state/store';
 import { BookingCard } from '../components/booking';
+import { ChecklistSummary } from '../components/checklist';
 import { Button, Notice } from '../components/ui';
 import { formatPrice } from '../lib/date';
 import { NotFoundPage } from './NotFound';
@@ -22,7 +23,12 @@ export function ConfirmationPage() {
         <h1 className="mt-3 text-2xl font-semibold tracking-tight">{bookings.length > 1 ? `${bookings.length} bookings confirmed` : 'Booking confirmed'}</h1>
         <p className="mt-1 text-sm text-neutral-600">Estimated total {formatPrice(total)} · pay after the service (simulated)</p>
       </div>
-      <ul className="space-y-3">{bookings.map((b) => <li key={b.id}><BookingCard booking={b} /></li>)}</ul>
+      <ul className="space-y-3">{bookings.map((b) => (
+        <li key={b.id}>
+          <BookingCard booking={b} />
+          {b.checklist && <div className="mt-1.5 rounded-xl bg-neutral-50 px-3 py-2.5"><p className="mb-1 text-xs font-semibold text-neutral-500">Shared with your professional</p><ChecklistSummary checklist={b.checklist} className="text-xs" /></div>}
+        </li>
+      ))}</ul>
       <div className="mt-4"><Notice>Your professional’s details and reminders would arrive by SMS in the real app. Nothing is sent in this demo.</Notice></div>
       <div className="mt-auto space-y-2 pt-6">
         <Button size="lg" onClick={() => nav('/bookings')}>View my bookings</Button>

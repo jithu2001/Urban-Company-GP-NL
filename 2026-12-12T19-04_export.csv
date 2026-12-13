@@ -1,0 +1,191 @@
+﻿theme,source,supporting_count,total_entries,percentage
+Positive Experiences,reddit,0,1,0
+Positive Experiences,appstore,0,6,0
+Positive Experiences,playstore,2,8,25
+Positive Experiences,consumercomplaints,0,5,0
+Positive Experiences,youtube,1,11,9.090909090909092
+Lack of Personalized Support,reddit,0,1,0
+Lack of Personalized Support,appstore,0,6,0
+Lack of Personalized Support,playstore,0,8,0
+Lack of Personalized Support,consumercomplaints,1,5,20
+Lack of Personalized Support,youtube,0,11,0
+Inefficient Use of Time,reddit,0,1,0
+Inefficient Use of Time,appstore,1,6,16.666666666666668
+Inefficient Use of Time,playstore,0,8,0
+Inefficient Use of Time,consumercomplaints,0,5,0
+Inefficient Use of Time,youtube,0,11,0
+Unprofessional Service,reddit,0,1,0
+Unprofessional Service,appstore,1,6,16.666666666666668
+Unprofessional Service,playstore,0,8,0
+Unprofessional Service,consumercomplaints,0,5,0
+Unprofessional Service,youtube,0,11,0
+Service Cancellation,reddit,0,1,0
+Service Cancellation,appstore,1,6,16.666666666666668
+Service Cancellation,playstore,0,8,0
+Service Cancellation,consumercomplaints,0,5,0
+Service Cancellation,youtube,0,11,0
+Service Selection Issues,reddit,0,1,0
+Service Selection Issues,appstore,1,6,16.666666666666668
+Service Selection Issues,playstore,0,8,0
+Service Selection Issues,consumercomplaints,0,5,0
+Service Selection Issues,youtube,0,11,0
+Range of Services,reddit,0,1,0
+Range of Services,appstore,1,6,16.666666666666668
+Range of Services,playstore,0,8,0
+Range of Services,consumercomplaints,0,5,0
+Range of Services,youtube,0,11,0
+Negative Reviews,reddit,0,1,0
+Negative Reviews,appstore,0,6,0
+Negative Reviews,playstore,1,8,12.5
+Negative Reviews,consumercomplaints,0,5,0
+Negative Reviews,youtube,0,11,0
+Product Suitability,reddit,0,1,0
+Product Suitability,appstore,0,6,0
+Product Suitability,playstore,0,8,0
+Product Suitability,consumercomplaints,0,5,0
+Product Suitability,youtube,1,11,9.090909090909092
+Family Size Consideration,reddit,0,1,0
+Family Size Consideration,appstore,0,6,0
+Family Size Consideration,playstore,0,8,0
+Family Size Consideration,consumercomplaints,0,5,0
+Family Size Consideration,youtube,1,11,9.090909090909092
+Value Perception,reddit,0,1,0
+Value Perception,appstore,0,6,0
+Value Perception,playstore,0,8,0
+Value Perception,consumercomplaints,0,5,0
+Value Perception,youtube,1,11,9.090909090909092
+Removal of Options,reddit,0,1,0
+Removal of Options,appstore,1,6,16.666666666666668
+Removal of Options,playstore,0,8,0
+Removal of Options,consumercomplaints,0,5,0
+Removal of Options,youtube,0,11,0
+Service Quality,reddit,0,1,0
+Service Quality,appstore,0,6,0
+Service Quality,playstore,2,8,25
+Service Quality,consumercomplaints,0,5,0
+Service Quality,youtube,0,11,0
+Parent Theme: Service Issues,reddit,0,1,0
+Parent Theme: Service Issues,appstore,0,6,0
+Parent Theme: Service Issues,playstore,1,8,12.5
+Parent Theme: Service Issues,consumercomplaints,1,5,20
+Parent Theme: Service Issues,youtube,0,11,0
+Parent Theme: Service Quality Issues,reddit,0,1,0
+Parent Theme: Service Quality Issues,appstore,0,6,0
+Parent Theme: Service Quality Issues,playstore,0,8,0
+Parent Theme: Service Quality Issues,consumercomplaints,2,5,40
+Parent Theme: Service Quality Issues,youtube,0,11,0
+Lack of Understanding,reddit,0,1,0
+Lack of Understanding,appstore,1,6,16.666666666666668
+Lack of Understanding,playstore,0,8,0
+Lack of Understanding,consumercomplaints,0,5,0
+Lack of Understanding,youtube,0,11,0
+Inconsistent Responses,reddit,0,1,0
+Inconsistent Responses,appstore,1,6,16.666666666666668
+Inconsistent Responses,playstore,0,8,0
+Inconsistent Responses,consumercomplaints,0,5,0
+Inconsistent Responses,youtube,0,11,0
+Negative Experience with UC Services,reddit,0,1,0
+Negative Experience with UC Services,appstore,0,6,0
+Negative Experience with UC Services,playstore,1,8,12.5
+Negative Experience with UC Services,consumercomplaints,0,5,0
+Negative Experience with UC Services,youtube,0,11,0
+Dynamic Pricing Concerns,reddit,0,1,0
+Dynamic Pricing Concerns,appstore,0,6,0
+Dynamic Pricing Concerns,playstore,1,8,12.5
+Dynamic Pricing Concerns,consumercomplaints,0,5,0
+Dynamic Pricing Concerns,youtube,0,11,0
+Unresolved Issues,reddit,0,1,0
+Unresolved Issues,appstore,0,6,0
+Unresolved Issues,playstore,0,8,0
+Unresolved Issues,consumercomplaints,1,5,20
+Unresolved Issues,youtube,0,11,0
+Fast Service,reddit,0,1,0
+Fast Service,appstore,1,6,16.666666666666668
+Fast Service,playstore,0,8,0
+Fast Service,consumercomplaints,0,5,0
+Fast Service,youtube,0,11,0
+Delayed Services,reddit,0,1,0
+Delayed Services,appstore,0,6,0
+Delayed Services,playstore,0,8,0
+Delayed Services,consumercomplaints,1,5,20
+Delayed Services,youtube,0,11,0
+Price Reduction Suggestions,reddit,0,1,0
+Price Reduction Suggestions,appstore,0,6,0
+Price Reduction Suggestions,playstore,1,8,12.5
+Price Reduction Suggestions,consumercomplaints,0,5,0
+Price Reduction Suggestions,youtube,0,11,0
+Installation Issues,reddit,0,1,0
+Installation Issues,appstore,0,6,0
+Installation Issues,playstore,0,8,0
+Installation Issues,consumercomplaints,1,5,20
+Installation Issues,youtube,0,11,0
+Cancelled Services,reddit,0,1,0
+Cancelled Services,appstore,0,6,0
+Cancelled Services,playstore,0,8,0
+Cancelled Services,consumercomplaints,1,5,20
+Cancelled Services,youtube,0,11,0
+Parent Theme: Service Quality Issues > Installation Issues,reddit,0,1,0
+Parent Theme: Service Quality Issues > Installation Issues,appstore,0,6,0
+Parent Theme: Service Quality Issues > Installation Issues,playstore,0,8,0
+Parent Theme: Service Quality Issues > Installation Issues,consumercomplaints,1,5,20
+Parent Theme: Service Quality Issues > Installation Issues,youtube,0,11,0
+Short Lifespan of Native Water Purifier,reddit,0,1,0
+Short Lifespan of Native Water Purifier,appstore,0,6,0
+Short Lifespan of Native Water Purifier,playstore,1,8,12.5
+Short Lifespan of Native Water Purifier,consumercomplaints,0,5,0
+Short Lifespan of Native Water Purifier,youtube,0,11,0
+Poor Quality of Native Water Purifier,reddit,0,1,0
+Poor Quality of Native Water Purifier,appstore,0,6,0
+Poor Quality of Native Water Purifier,playstore,1,8,12.5
+Poor Quality of Native Water Purifier,consumercomplaints,0,5,0
+Poor Quality of Native Water Purifier,youtube,0,11,0
+Warning Against Buying Native Water Purifier,reddit,0,1,0
+Warning Against Buying Native Water Purifier,appstore,0,6,0
+Warning Against Buying Native Water Purifier,playstore,1,8,12.5
+Warning Against Buying Native Water Purifier,consumercomplaints,0,5,0
+Warning Against Buying Native Water Purifier,youtube,0,11,0
+Unclear Service Requirements,reddit,0,1,0
+Unclear Service Requirements,appstore,0,6,0
+Unclear Service Requirements,playstore,1,8,12.5
+Unclear Service Requirements,consumercomplaints,0,5,0
+Unclear Service Requirements,youtube,0,11,0
+High Repair Costs,reddit,0,1,0
+High Repair Costs,appstore,0,6,0
+High Repair Costs,playstore,1,8,12.5
+High Repair Costs,consumercomplaints,0,5,0
+High Repair Costs,youtube,0,11,0
+Communication Challenges,reddit,0,1,0
+Communication Challenges,appstore,0,6,0
+Communication Challenges,playstore,1,8,12.5
+Communication Challenges,consumercomplaints,0,5,0
+Communication Challenges,youtube,0,11,0
+Product Performance Issues,reddit,0,1,0
+Product Performance Issues,appstore,0,6,0
+Product Performance Issues,playstore,0,8,0
+Product Performance Issues,consumercomplaints,1,5,20
+Product Performance Issues,youtube,0,11,0
+After-Sales Service Issues,reddit,0,1,0
+After-Sales Service Issues,appstore,0,6,0
+After-Sales Service Issues,playstore,0,8,0
+After-Sales Service Issues,consumercomplaints,1,5,20
+After-Sales Service Issues,youtube,0,11,0
+Unacceptable Downtime,reddit,0,1,0
+Unacceptable Downtime,appstore,0,6,0
+Unacceptable Downtime,playstore,0,8,0
+Unacceptable Downtime,consumercomplaints,1,5,20
+Unacceptable Downtime,youtube,0,11,0
+Parent Theme: Product Issues,reddit,0,1,0
+Parent Theme: Product Issues,appstore,0,6,0
+Parent Theme: Product Issues,playstore,0,8,0
+Parent Theme: Product Issues,consumercomplaints,1,5,20
+Parent Theme: Product Issues,youtube,0,11,0
+Parent Theme: Service Quality,reddit,0,1,0
+Parent Theme: Service Quality,appstore,0,6,0
+Parent Theme: Service Quality,playstore,1,8,12.5
+Parent Theme: Service Quality,consumercomplaints,2,5,40
+Parent Theme: Service Quality,youtube,0,11,0
+Parent Theme: Service Delivery,reddit,0,1,0
+Parent Theme: Service Delivery,appstore,0,6,0
+Parent Theme: Service Delivery,playstore,0,8,0
+Parent Theme: Service Delivery,consumercomplaints,2,5,40
+Parent Theme: Service Delivery,youtube,0,11,0

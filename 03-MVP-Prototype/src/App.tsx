@@ -11,6 +11,7 @@ import { RecommendationsPage } from './pages/Recommendations';
 import { ProfessionalSelectPage } from './pages/ProfessionalSelect';
 import { SlotPage, ReschedulePage } from './pages/Slot';
 import { CheckoutPage } from './pages/Checkout';
+import { ChecklistPage } from './pages/Checklist';
 import { ConfirmationPage } from './pages/Confirmation';
 import { BookingsPage } from './pages/Bookings';
 import { BookingDetailsPage } from './pages/BookingDetails';
@@ -45,6 +46,7 @@ export function App() {
           <Route path="/assistant/results" element={<RecommendationsPage />} />
           <Route path="/book/:key/professional" element={<ProfessionalSelectPage />} />
           <Route path="/book/:key/slot" element={<SlotPage />} />
+          <Route path="/book/:key/checklist" element={<ChecklistPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/confirmation" element={<ConfirmationPage />} />
           <Route path="/bookings" element={<BookingsPage />} />

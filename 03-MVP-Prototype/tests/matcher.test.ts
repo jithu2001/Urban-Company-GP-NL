@@ -43,7 +43,34 @@ describe('duplicate recommendations', () => {
       { serviceId: 'made-up', issues: ['b'], reason: '' },
       { serviceId: 'sofa-cleaning', issues: ['a', 'c'], reason: '' },
     ]);
-    expect(merged).toEqual([{ serviceId: 'sofa-cleaning', issues: ['a', 'c'], reason: '' }]);
+    expect(merged).toEqual([{ serviceId: 'sofa-cleaning', issues: ['a', 'c'], reason: '', quantity: 1 }]);
+  });
+});
+
+describe('quantities', () => {
+  const recs = (text: string) => Object.fromEntries(matchText(text).recommendations.map((r) => [r.serviceId, r.quantity]));
+
+  it('reads counts written before the unit, in digits or words', () => {
+    expect(recs('2 ACs need servicing')).toEqual({ 'ac-service': 2 });
+    expect(recs('both bathrooms need deep cleaning')).toEqual({ 'bathroom-deep-clean': 2 });
+    expect(recs('three ceiling fans are very slow')).toEqual({ 'fan-repair': 3 });
+  });
+
+  it('never reads durations or home sizes as quantities, and keeps inspections at 1', () => {
+    expect(recs('fan not working for 3 days')).toEqual({ 'fan-repair': 1 });
+    expect(recs('2 ACs not cooling')).toEqual({ 'ac-repair': 1 });
+    expect(recs('pest control for my 3 BHK')).toEqual({ 'general-pest-control': 1 });
+  });
+
+  it('counts distinct issues for the same per-unit service as separate units', () => {
+    expect(recs('kitchen tap leaking and bathroom tap dripping')).toEqual({ 'tap-leak-repair': 2 });
+  });
+
+  it('reports leftover words instead of dropping them, wherever they appear', () => {
+    expect(matchText('sofa needs cleaning and windows').unsupported.map((u) => u.text)).toEqual(['Windows']);
+    expect(matchText('windows and sofa needs cleaning').unsupported.map((u) => u.text)).toEqual(['Windows']);
+    expect(matchText('Painting, AC not cooling').unsupported.map((u) => u.text)).toEqual(['Painting']);
+    expect(matchText('Painting, AC not cooling').recommendations.map((r) => r.serviceId)).toEqual(['ac-repair']);
   });
 });
 

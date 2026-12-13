@@ -1,5 +1,5 @@
 import type { AssistantResult, Clarification, Recommendation, Unsupported } from '../types';
-import { isServiceId } from '../data/catalogue';
+import { clampQuantity, isServiceId } from '../data/catalogue';
 import { detectSafety, matchText, mergeRecommendations, reasonFor } from './matcher';
 
 export const MIN_LEN = 3;
@@ -31,7 +31,7 @@ export function sanitizeAiPayload(payload: unknown): Omit<AssistantResult, 'safe
       unsupported.push({ text: issue, reason: 'We could not match this to a service in our catalogue.' });
       continue;
     }
-    recs.push({ serviceId: r.serviceId, issues: [issue], reason: str(r.reason, 400) || reasonFor(r.serviceId, issue) });
+    recs.push({ serviceId: r.serviceId, issues: [issue], reason: str(r.reason, 400) || reasonFor(r.serviceId, issue), quantity: clampQuantity(r.serviceId, r.quantity ?? 1) });
   }
   const clarifications: Clarification[] = arr(p.clarifications).flatMap((raw, i) => {
     const c = (raw ?? {}) as Record<string, unknown>;

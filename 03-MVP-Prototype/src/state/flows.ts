@@ -25,7 +25,7 @@ export function useStartRebook() {
     const last = state.bookings.find((b) => b.proId === proId && b.status === 'completed' && (!serviceId || b.serviceId === serviceId));
     const sid = serviceId ?? last?.serviceId ?? pro.serviceIds[0]!;
     const previous = state.bookings.find((b) => b.proId === proId && b.serviceId === sid && b.status === 'completed');
-    const cart = startCart('rebook', [{ serviceId: sid, proId, preferredProId: proId, details: previous?.details ?? '' }]);
+    const cart = startCart('rebook', [{ serviceId: sid, proId, preferredProId: proId, details: previous?.details ?? '', quantity: previous?.quantity }]);
     track('rebooking_started', { flowId: cart.flowId, props: { proId, serviceId: sid, entry } });
     if (previousProIds(state.bookings).has(proId)) track('previous_professional_selected', { flowId: cart.flowId, props: { proId, serviceId: sid, entry } });
     nav(`/book/${cart.items[0]!.key}/slot`);

@@ -13,8 +13,9 @@ describe('analytics event tracking', () => {
     expect(Date.parse(e!.ts)).not.toBeNaN();
   });
 
-  it('defines all 22 required events', () => {
-    expect(EVENT_NAMES).toHaveLength(22);
+  it('defines the 22 required events plus 8 checklist and planner events, with no duplicates', () => {
+    expect(EVENT_NAMES).toHaveLength(30);
+    expect(new Set(EVENT_NAMES).size).toBe(30);
   });
 
   it('shows no value when a denominator is zero', () => {
@@ -52,5 +53,15 @@ describe('metrics from real interactions', () => {
     expect(m['ai-acceptance']).toMatchObject({ numerator: 3, denominator: 4, value: 0.75 });
     expect(m['ai-conversion']).toMatchObject({ numerator: 1, denominator: 2 });
     expect(m['cross-category']).toMatchObject({ numerator: 1, denominator: 2 });
+  });
+
+  it('computes checklist adoption and planner requirement coverage', () => {
+    track('booking_confirmed', { props: { hasChecklist: true } });
+    track('booking_confirmed', { props: { hasChecklist: false } });
+    track('services_recommended', { flowId: 'p1', props: { requirements: 4, matchedRequirements: 3 } });
+    track('services_recommended', { flowId: 'p2', props: { requirements: 1, matchedRequirements: 1 } });
+    const m = byId();
+    expect(m['checklist-adoption']).toMatchObject({ numerator: 1, denominator: 2, value: 0.5 });
+    expect(m['planner-coverage']).toMatchObject({ numerator: 4, denominator: 5, value: 0.8 });
   });
 });

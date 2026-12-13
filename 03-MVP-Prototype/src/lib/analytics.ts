@@ -23,6 +23,16 @@ export const EVENT_NAMES = [
   'booking_confirmed',
   'service_completed_simulated',
   'booking_cancelled',
+  // Service checklist
+  'checklist_opened',
+  'checklist_prefilled',
+  'checklist_saved',
+  'out_of_scope_suggested',
+  'out_of_scope_service_added',
+  // AI service planner
+  'clarification_skipped',
+  'recommendation_added',
+  'recommendation_quantity_changed',
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];

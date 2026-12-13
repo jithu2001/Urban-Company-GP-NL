@@ -7,6 +7,8 @@ import { getService } from '../data/catalogue';
 import { getPro } from '../data/seed';
 import { formatDate, formatPrice, formatTime } from '../lib/date';
 import { ServiceThumb } from '../components/booking';
+import { ChecklistSummary, ScopeLists } from '../components/checklist';
+import { unitLabel } from '../data/catalogue';
 import { Avatar, Badge, Button, Modal, Notice, PageHeader, Rating, Section, cx } from '../components/ui';
 import { NotFoundPage } from './NotFound';
 
@@ -31,7 +33,8 @@ export function BookingDetailsPage() {
     ['Booking reference', b.ref],
     ['Date & time', `${formatDate(b.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${formatTime(b.time)}`],
     ['Address', state.customer.address.line],
-    ['Price', `${formatPrice(b.price)} (${s.priceNote})`],
+    ...(s.unit ? [['Quantity', unitLabel(s.id, b.quantity ?? 1)] as [string, string]] : []),
+    ['Price', s.unit && (b.quantity ?? 1) > 1 ? `${formatPrice(b.price)} (${formatPrice(b.price / b.quantity!)} × ${b.quantity})` : `${formatPrice(b.price)} (${s.priceNote})`],
     ['Booked via', { seed: 'Earlier booking (demo history)', rebook: 'Smart rebooking', ai: 'Home assistant', direct: 'Service page' }[b.source]],
   ];
 
@@ -53,6 +56,13 @@ export function BookingDetailsPage() {
             <div className="flex-1"><p className="font-semibold">{pro.name}</p><Rating value={pro.rating} /></div>
             <span className="text-sm font-semibold text-brand-600">Profile</span>
           </Link>
+        </Section>
+        <Section title="Your checklist">
+          {b.checklist ? <ChecklistSummary checklist={b.checklist} /> : <p className="text-sm text-neutral-500">No tasks or instructions were added to this booking.</p>}
+          <details className="mt-3 rounded-xl bg-neutral-50 px-3 py-2">
+            <summary className="cursor-pointer text-sm font-semibold">What this service includes</summary>
+            <div className="mt-2"><ScopeLists serviceId={s.id} compact /></div>
+          </details>
         </Section>
         <dl className="divide-y divide-neutral-100 px-4">
           {rows.map(([k, v]) => (

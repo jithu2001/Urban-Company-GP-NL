@@ -14,9 +14,10 @@ describe('AI server', () => {
     await new Promise((r) => server.close(r));
   });
 
-  it('drops service IDs that are not in the catalogue', async () => {
-    const fake = async () => new Response(JSON.stringify({ choices: [{ message: { content: '```json\n{"recommendations":[{"serviceId":"sofa-cleaning","issue":"sofa"},{"serviceId":"invented","issue":"x"}]}\n```' } }] }));
+  it('moves invented service IDs to unsupported and clamps quantities', async () => {
+    const fake = async () => new Response(JSON.stringify({ choices: [{ message: { content: '```json\n{"recommendations":[{"serviceId":"sofa-cleaning","issue":"sofa","quantity":4},{"serviceId":"ac-service","issue":"ACs","quantity":50},{"serviceId":"invented","issue":"x"}]}\n```' } }] }));
     const out = await recommend('sofa dirty', fake);
-    expect(out.recommendations.map((r) => r.serviceId)).toEqual(['sofa-cleaning']);
+    expect(out.recommendations.map((r) => [r.serviceId, r.quantity])).toEqual([['sofa-cleaning', 1], ['ac-service', 10]]);
+    expect(out.unsupported).toEqual([{ text: 'x', reason: expect.any(String) }]);
   });
 });

@@ -30,7 +30,10 @@ export function ClarifyPage() {
   };
 
   const skip = () => {
-    setAssistant({ ...session, result: { ...session.result, clarifications: session.result.clarifications.slice(1) } });
+    track('clarification_skipped', { flowId: session.flowId, props: { question: c.question } });
+    // A skipped question is still a requirement: keep it listed as not planned rather than dropping it.
+    const unsupported = [...session.result.unsupported, { text: c.context, reason: 'You skipped the question, so nothing is planned for this. Add a service for it if you need one.' }];
+    setAssistant({ ...session, result: { ...session.result, unsupported, clarifications: session.result.clarifications.slice(1) } });
     setChoice(null);
     if (session.result.clarifications.length <= 1) nav('/assistant/results', { replace: true });
   };

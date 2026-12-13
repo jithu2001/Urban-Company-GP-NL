@@ -3,42 +3,86 @@
   {
    "id": "ac-appliance",
    "name": "AC & Appliance Repair",
-   "image": "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=600&h=400&fit=crop&q=70&auto=format",
+   "preferences": [
+    "Outdoor unit is on the balcony",
+    "Carry a ladder",
+    "Call me before arriving",
+    "Wear shoe covers indoors"
+   ]
   },
   {
    "id": "cleaning",
    "name": "Cleaning",
-   "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&h=400&fit=crop&q=70&auto=format",
+   "preferences": [
+    "Use mild, fragrance-free products",
+    "Pets at home: use pet-safe products",
+    "Don’t move heavy furniture",
+    "Leave floors fully dry",
+    "Call me before arriving",
+    "Wear shoe covers indoors"
+   ]
   },
   {
    "id": "plumbing",
    "name": "Plumbing",
-   "image": "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&h=400&fit=crop&q=70&auto=format",
+   "preferences": [
+    "Show me the old part before replacing",
+    "Call me before arriving",
+    "Wear shoe covers indoors"
+   ]
   },
   {
    "id": "electrician",
    "name": "Electrician",
-   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format",
+   "preferences": [
+    "Show me the old part before replacing",
+    "Call me before arriving",
+    "Wear shoe covers indoors"
+   ]
   },
   {
    "id": "carpentry",
    "name": "Carpentry",
-   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format",
+   "preferences": [
+    "Avoid drilling new holes without asking",
+    "Call me before arriving",
+    "Wear shoe covers indoors"
+   ]
   },
   {
    "id": "salon-women",
    "name": "Salon for Women",
-   "image": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&h=400&fit=crop&q=70&auto=format",
+   "preferences": [
+    "Sensitive skin",
+    "Prefer low-heat wax",
+    "Bring disposable sheets"
+   ]
   },
   {
    "id": "salon-men",
    "name": "Salon for Men",
-   "image": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=400&fit=crop&q=70&auto=format",
+   "preferences": [
+    "Keep it short at the sides",
+    "Sensitive skin"
+   ]
   },
   {
    "id": "pest-control",
    "name": "Pest Control",
-   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format",
+   "preferences": [
+    "Odourless treatment preferred",
+    "Kids or pets at home",
+    "Call me before arriving",
+    "Wear shoe covers indoors"
+   ]
   }
  ],
  "services": [
@@ -59,7 +103,17 @@
    ],
    "priceFrom": 599,
    "priceNote": "per AC",
-   "durationMins": 60
+   "durationMins": 60,
+   "unit": "AC",
+   "excludes": [
+    {
+     "text": "Gas top-up, part replacement or fault repair",
+     "serviceId": "ac-repair"
+    },
+    {
+     "text": "AC installation or uninstallation"
+    }
+   ]
   },
   {
    "id": "ac-repair",
@@ -81,7 +135,19 @@
    "priceFrom": 499,
    "priceNote": "inspection visit; repair quoted on site",
    "durationMins": 60,
-   "inspection": true
+   "inspection": true,
+   "excludes": [
+    {
+     "text": "Routine foam-jet servicing",
+     "serviceId": "ac-service"
+    },
+    {
+     "text": "Spare parts and gas (quoted on site before use)"
+    }
+   ],
+   "covers": [
+    "ac-service"
+   ]
   },
   {
    "id": "washing-machine-repair",
@@ -104,7 +170,16 @@
    "priceNote": "inspection visit; repair quoted on site",
    "durationMins": 60,
    "image": "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=600&h=400&fit=crop&q=70&auto=format",
-   "inspection": true
+   "inspection": true,
+   "excludes": [
+    {
+     "text": "Drum or tub deep cleaning"
+    },
+    {
+     "text": "Blocked drain outlets in the floor",
+     "serviceId": "drain-blockage"
+    }
+   ]
   },
   {
    "id": "refrigerator-repair",
@@ -124,7 +199,16 @@
    "priceFrom": 349,
    "priceNote": "inspection visit; repair quoted on site",
    "durationMins": 60,
-   "inspection": true
+   "inspection": true,
+   "excludes": [
+    {
+     "text": "Fridge interior cleaning"
+    },
+    {
+     "text": "Water purifier problems",
+     "serviceId": "water-purifier-service"
+    }
+   ]
   },
   {
    "id": "water-purifier-service",
@@ -143,7 +227,17 @@
    ],
    "priceFrom": 399,
    "priceNote": "per purifier",
-   "durationMins": 45
+   "durationMins": 45,
+   "unit": "purifier",
+   "excludes": [
+    {
+     "text": "Leaking taps or plumbing lines",
+     "serviceId": "tap-leak-repair"
+    },
+    {
+     "text": "Replacement filters and membranes (charged at listed rates)"
+    }
+   ]
   },
   {
    "id": "bathroom-deep-clean",
@@ -163,7 +257,22 @@
    "priceFrom": 549,
    "priceNote": "per bathroom",
    "durationMins": 75,
-   "image": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "bathroom",
+   "excludes": [
+    {
+     "text": "Fixing leaking taps or fittings",
+     "serviceId": "tap-leak-repair"
+    },
+    {
+     "text": "Clearing blocked drains",
+     "serviceId": "drain-blockage"
+    },
+    {
+     "text": "Kitchen cleaning",
+     "serviceId": "kitchen-deep-clean"
+    }
+   ]
   },
   {
    "id": "kitchen-deep-clean",
@@ -183,7 +292,21 @@
    "priceFrom": 1499,
    "priceNote": "per kitchen",
    "durationMins": 180,
-   "image": "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "kitchen",
+   "excludes": [
+    {
+     "text": "Chimney interior and motor cleaning"
+    },
+    {
+     "text": "Tap or sink plumbing repairs",
+     "serviceId": "tap-leak-repair"
+    },
+    {
+     "text": "Cockroach or pest treatment",
+     "serviceId": "general-pest-control"
+    }
+   ]
   },
   {
    "id": "sofa-cleaning",
@@ -203,7 +326,17 @@
    "priceFrom": 599,
    "priceNote": "for 3 seats",
    "durationMins": 60,
-   "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=400&fit=crop&q=70&auto=format",
+   "excludes": [
+    {
+     "text": "Sofa repair or re-upholstery",
+     "serviceId": "furniture-repair"
+    },
+    {
+     "text": "Carpet and rug cleaning",
+     "serviceId": "carpet-cleaning"
+    }
+   ]
   },
   {
    "id": "carpet-cleaning",
@@ -222,7 +355,17 @@
    "priceFrom": 399,
    "priceNote": "per carpet up to 6x4 ft",
    "durationMins": 45,
-   "image": "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "carpet",
+   "excludes": [
+    {
+     "text": "Sofa cleaning",
+     "serviceId": "sofa-cleaning"
+    },
+    {
+     "text": "Carpets larger than 6x4 ft count as an extra carpet"
+    }
+   ]
   },
   {
    "id": "full-home-deep-clean",
@@ -242,7 +385,25 @@
    "priceFrom": 3999,
    "priceNote": "for 2 BHK unfurnished",
    "durationMins": 360,
-   "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&h=400&fit=crop&q=70&auto=format",
+   "excludes": [
+    {
+     "text": "Sofa shampooing",
+     "serviceId": "sofa-cleaning"
+    },
+    {
+     "text": "Carpet shampooing",
+     "serviceId": "carpet-cleaning"
+    },
+    {
+     "text": "Pest control",
+     "serviceId": "general-pest-control"
+    }
+   ],
+   "covers": [
+    "bathroom-deep-clean",
+    "kitchen-deep-clean"
+   ]
   },
   {
    "id": "tap-leak-repair",
@@ -263,7 +424,20 @@
    "priceFrom": 199,
    "priceNote": "per tap; parts extra",
    "durationMins": 45,
-   "image": "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "tap",
+   "excludes": [
+    {
+     "text": "Blocked drains",
+     "serviceId": "drain-blockage"
+    },
+    {
+     "text": "Concealed pipe or wall seepage work"
+    },
+    {
+     "text": "Spare parts (charged at listed rates)"
+    }
+   ]
   },
   {
    "id": "drain-blockage",
@@ -283,7 +457,18 @@
    "priceFrom": 299,
    "priceNote": "per drain",
    "durationMins": 45,
-   "image": "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "drain",
+   "excludes": [
+    {
+     "text": "Leaking taps or pipes",
+     "serviceId": "tap-leak-repair"
+    },
+    {
+     "text": "Bathroom cleaning",
+     "serviceId": "bathroom-deep-clean"
+    }
+   ]
   },
   {
    "id": "toilet-repair",
@@ -302,7 +487,18 @@
    "priceFrom": 299,
    "priceNote": "per toilet; parts extra",
    "durationMins": 45,
-   "image": "https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "toilet",
+   "excludes": [
+    {
+     "text": "Toilet and bathroom deep cleaning",
+     "serviceId": "bathroom-deep-clean"
+    },
+    {
+     "text": "Blocked floor drains",
+     "serviceId": "drain-blockage"
+    }
+   ]
   },
   {
    "id": "switch-socket-repair",
@@ -321,7 +517,18 @@
    "priceFrom": 149,
    "priceNote": "per switch; parts extra",
    "durationMins": 30,
-   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "switch",
+   "excludes": [
+    {
+     "text": "Tripping, sparking or wiring faults",
+     "serviceId": "electrical-inspection"
+    },
+    {
+     "text": "Fan repair",
+     "serviceId": "fan-repair"
+    }
+   ]
   },
   {
    "id": "fan-repair",
@@ -340,7 +547,17 @@
    "priceFrom": 249,
    "priceNote": "per fan; parts extra",
    "durationMins": 45,
-   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "fan",
+   "excludes": [
+    {
+     "text": "Switch or socket faults",
+     "serviceId": "switch-socket-repair"
+    },
+    {
+     "text": "Fan cleaning"
+    }
+   ]
   },
   {
    "id": "light-fitting",
@@ -359,7 +576,18 @@
    "priceFrom": 199,
    "priceNote": "per fitting",
    "durationMins": 30,
-   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "fitting",
+   "excludes": [
+    {
+     "text": "Wiring faults or tripping",
+     "serviceId": "electrical-inspection"
+    },
+    {
+     "text": "Fan repair",
+     "serviceId": "fan-repair"
+    }
+   ]
   },
   {
    "id": "electrical-inspection",
@@ -381,7 +609,16 @@
    "priceNote": "inspection visit; repair quoted on site",
    "durationMins": 45,
    "image": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&h=400&fit=crop&q=70&auto=format",
-   "inspection": true
+   "inspection": true,
+   "excludes": [
+    {
+     "text": "Repairs found during inspection (quoted on site, need your approval)"
+    },
+    {
+     "text": "Installing new lights",
+     "serviceId": "light-fitting"
+    }
+   ]
   },
   {
    "id": "furniture-repair",
@@ -400,7 +637,22 @@
    "priceFrom": 299,
    "priceNote": "per item; parts extra",
    "durationMins": 60,
-   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "item",
+   "excludes": [
+    {
+     "text": "Assembling new furniture",
+     "serviceId": "furniture-assembly"
+    },
+    {
+     "text": "Door and lock repair",
+     "serviceId": "door-lock-repair"
+    },
+    {
+     "text": "Sofa cleaning",
+     "serviceId": "sofa-cleaning"
+    }
+   ]
   },
   {
    "id": "door-lock-repair",
@@ -419,7 +671,17 @@
    "priceFrom": 249,
    "priceNote": "per door; parts extra",
    "durationMins": 45,
-   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "door",
+   "excludes": [
+    {
+     "text": "Cupboard and drawer repair",
+     "serviceId": "furniture-repair"
+    },
+    {
+     "text": "New locks (charged at listed rates)"
+    }
+   ]
   },
   {
    "id": "furniture-assembly",
@@ -438,11 +700,21 @@
    "priceFrom": 399,
    "priceNote": "per item",
    "durationMins": 60,
-   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "item",
+   "excludes": [
+    {
+     "text": "Repairing damaged furniture",
+     "serviceId": "furniture-repair"
+    },
+    {
+     "text": "Wall mounting heavy TVs"
+    }
+   ]
   },
   {
    "id": "salon-women-classic",
-   "name": "Salon at Home \u2014 Waxing & Facial",
+   "name": "Salon at Home — Waxing & Facial",
    "categoryId": "salon-women",
    "description": "Waxing, threading and facials at home by trained beauticians with single-use kits.",
    "problems": [
@@ -459,7 +731,13 @@
    "priceFrom": 1199,
    "priceNote": "starting package",
    "durationMins": 90,
-   "image": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&h=400&fit=crop&q=70&auto=format",
+   "excludes": [
+    {
+     "text": "Haircut, hair spa or blow-dry",
+     "serviceId": "salon-women-haircare"
+    }
+   ]
   },
   {
    "id": "salon-women-haircare",
@@ -479,7 +757,13 @@
    "priceFrom": 699,
    "priceNote": "starting price",
    "durationMins": 60,
-   "image": "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&h=400&fit=crop&q=70&auto=format",
+   "excludes": [
+    {
+     "text": "Waxing, facial and threading",
+     "serviceId": "salon-women-classic"
+    }
+   ]
   },
   {
    "id": "men-haircut",
@@ -497,7 +781,17 @@
    "priceFrom": 299,
    "priceNote": "per person",
    "durationMins": 30,
-   "image": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "person",
+   "excludes": [
+    {
+     "text": "Beard trim and shaping",
+     "serviceId": "men-grooming"
+    },
+    {
+     "text": "Hair colouring"
+    }
+   ]
   },
   {
    "id": "men-grooming",
@@ -516,7 +810,19 @@
    "priceFrom": 449,
    "priceNote": "per person",
    "durationMins": 45,
-   "image": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=400&fit=crop&q=70&auto=format",
+   "unit": "person",
+   "excludes": [
+    {
+     "text": "Hair colouring"
+    },
+    {
+     "text": "Facial"
+    }
+   ],
+   "covers": [
+    "men-haircut"
+   ]
   },
   {
    "id": "general-pest-control",
@@ -536,7 +842,17 @@
    "priceFrom": 999,
    "priceNote": "for 2 BHK",
    "durationMins": 60,
-   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format",
+   "excludes": [
+    {
+     "text": "Termite treatment",
+     "serviceId": "termite-control"
+    },
+    {
+     "text": "Bed bug treatment",
+     "serviceId": "bed-bug-control"
+    }
+   ]
   },
   {
    "id": "termite-control",
@@ -556,7 +872,17 @@
    "priceNote": "inspection; treatment quoted on site",
    "durationMins": 90,
    "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format",
-   "inspection": true
+   "inspection": true,
+   "excludes": [
+    {
+     "text": "Cockroach and ant treatment",
+     "serviceId": "general-pest-control"
+    },
+    {
+     "text": "Repairing termite-damaged furniture",
+     "serviceId": "furniture-repair"
+    }
+   ]
   },
   {
    "id": "bed-bug-control",
@@ -574,7 +900,17 @@
    "priceFrom": 1599,
    "priceNote": "for 2 BHK",
    "durationMins": 90,
-   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format"
+   "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&h=400&fit=crop&q=70&auto=format",
+   "excludes": [
+    {
+     "text": "Cockroach and ant treatment",
+     "serviceId": "general-pest-control"
+    },
+    {
+     "text": "Mattress or sofa cleaning",
+     "serviceId": "sofa-cleaning"
+    }
+   ]
   }
  ]
 }

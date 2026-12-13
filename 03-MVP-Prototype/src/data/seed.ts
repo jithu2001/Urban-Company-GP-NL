@@ -1,4 +1,4 @@
-import type { AppState, Booking, Professional } from '../types';
+import type { AppState, Booking, Professional, ServiceChecklist } from '../types';
 import { addDays, today } from '../lib/date';
 
 export const STATE_VERSION = 1;
@@ -30,16 +30,23 @@ export function getPro(id: string): Professional {
   return p;
 }
 
+/** What the demo customer asked for at the last bathroom clean; prefilled when she books it again. */
+const SUNITA_CHECKLIST: ServiceChecklist = {
+  priorities: ['Fittings and mirror descaling'],
+  preferences: ['Use mild, fragrance-free products', 'Leave floors fully dry'],
+  instructions: 'Hard-water stains on the shower glass need extra attention.',
+};
+
 function seedBookings(): Booking[] {
   const t = today();
-  const b = (id: string, ref: string, serviceId: string, proId: string, daysAgo: number, time: string, price: number, details: string, rating: number, kind: Booking['kind'] = 'standard'): Booking => ({
-    id, ref, serviceId, proId, date: addDays(t, -daysAgo), time, status: 'completed', price, details,
+  const b = (id: string, ref: string, serviceId: string, proId: string, daysAgo: number, time: string, price: number, details: string, rating: number, extra: Partial<Booking> = {}): Booking => ({
+    id, ref, serviceId, proId, date: addDays(t, -daysAgo), time, status: 'completed', price, details, quantity: 1,
     createdAt: `${addDays(t, -daysAgo - 3)}T10:00:00.000Z`, completedAt: `${addDays(t, -daysAgo)}T14:00:00.000Z`,
-    source: 'seed', kind, rating,
+    source: 'seed', kind: 'standard', rating, ...extra,
   });
   return [
-    b('bk-seed-1', 'UC-DEMO-4821', 'ac-service', 'pro-ramesh', 118, '10:30', 1198, '2 split ACs (bedroom and living room). Outdoor units on the balcony.', 5),
-    b('bk-seed-2', 'UC-DEMO-5307', 'bathroom-deep-clean', 'pro-sunita', 64, '09:00', 1098, '2 bathrooms. Hard-water stains on the shower glass.', 5),
+    b('bk-seed-1', 'UC-DEMO-4821', 'ac-service', 'pro-ramesh', 118, '10:30', 1198, '2 split ACs (bedroom and living room). Outdoor units on the balcony.', 5, { quantity: 2 }),
+    b('bk-seed-2', 'UC-DEMO-5307', 'bathroom-deep-clean', 'pro-sunita', 64, '09:00', 1098, '2 bathrooms. Hard-water stains on the shower glass.', 5, { quantity: 2, checklist: SUNITA_CHECKLIST }),
     b('bk-seed-3', 'UC-DEMO-5932', 'salon-women-classic', 'pro-priya', 33, '15:30', 1199, 'Full arms & legs waxing with a fruit cleanup. Prefers low-heat wax.', 5),
     b('bk-seed-4', 'UC-DEMO-6410', 'kitchen-deep-clean', 'pro-irfan', 18, '12:00', 1499, 'L-shaped kitchen, chimney exterior included.', 4),
   ];
@@ -61,5 +68,6 @@ export function seedState(): AppState {
     notifyRequests: [],
     cart: null,
     assistant: null,
+    checklistPrefs: { 'bathroom-deep-clean': SUNITA_CHECKLIST },
   };
 }

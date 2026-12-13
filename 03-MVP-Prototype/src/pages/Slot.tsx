@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { BellRing, CalendarX2, Check } from 'lucide-react';
 import { useStore } from '../state/store';
-import { getService } from '../data/catalogue';
+import { getService, linePrice } from '../data/catalogue';
 import { getPro } from '../data/seed';
 import { isSlotAvailable, isUnavailableSoon, nextAvailable, takenBy } from '../lib/availability';
 import { formatDate, formatPrice, formatTime } from '../lib/date';
@@ -94,7 +94,7 @@ export function SlotPage() {
       <StickyFooter>
         <div className="mb-2 flex justify-between text-sm">
           <span className="text-neutral-600">{item.date && item.time ? `${formatDate(item.date)} · ${formatTime(item.time)}` : 'No slot selected'}</span>
-          <span className="font-semibold">from {formatPrice(service.priceFrom)}</span>
+          <span className="font-semibold">from {formatPrice(linePrice(service.id, item.quantity))}</span>
         </div>
         <Button size="lg" disabled={!valid} onClick={() => nav('/checkout')}>{valid ? 'Continue' : 'Select an available slot'}</Button>
       </StickyFooter>

@@ -11,6 +11,7 @@ import { Button, Notice, PageHeader, Skeleton } from '../components/ui';
 
 const EXAMPLES = [
   'My AC is not cooling properly, the kitchen tap keeps leaking, the bedroom switch is not working and the sofa needs cleaning.',
+  'Service 2 ACs before summer, deep clean both bathrooms, and 3 ceiling fans are very slow.',
   'My washing machine is not working properly.',
   'Cockroaches in the kitchen and the bathroom drain is blocked',
 ];
@@ -47,9 +48,12 @@ export function AssistantPage() {
     track('household_issues_submitted', { flowId, props: { chars: input.trim().length, mode } });
     if (mode === 'edit') track('recommendation_edited', { flowId, props: { kind: 'description' } });
     const result = await analyse(input);
+    const matchedRequirements = result.recommendations.reduce((n, r) => n + r.issues.length, 0);
     track('services_recommended', {
       flowId,
-      props: { count: result.recommendations.length, serviceIds: result.recommendations.map((r) => r.serviceId).join(','), mode: result.mode, clarifications: result.clarifications.length, unsupported: result.unsupported.length, safety: result.safety.map((s) => s.kind).join(',') },
+      props: { requirements: matchedRequirements + result.clarifications.length + result.unsupported.length, matchedRequirements,
+        units: result.recommendations.reduce((n, r) => n + (r.quantity ?? 1), 0),
+        count: result.recommendations.length, serviceIds: result.recommendations.map((r) => r.serviceId).join(','), mode: result.mode, clarifications: result.clarifications.length, unsupported: result.unsupported.length, safety: result.safety.map((s) => s.kind).join(',') },
     });
     for (const c of result.clarifications) track('clarification_requested', { flowId, props: { question: c.question } });
 
@@ -63,6 +67,7 @@ export function AssistantPage() {
       result: merged,
       answered: mode === 'add' && prev ? prev.answered : {},
       selected,
+      removed: mode === 'add' && prev ? prev.removed : [],
     };
     setAssistant(session);
     setLoading(false);
@@ -89,7 +94,7 @@ export function AssistantPage() {
       <PageHeader title={title} />
       {loading ? (
         <div className="space-y-4 p-4" aria-live="polite" aria-busy="true">
-          <p className="flex items-center gap-2 text-sm text-neutral-600"><Sparkles aria-hidden className="h-4 w-4 text-brand-500" />Finding the right services…</p>
+          <p className="flex items-center gap-2 text-sm text-neutral-600"><Sparkles aria-hidden className="h-4 w-4 text-brand-500" />Reading each requirement and matching it to our catalogue…</p>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex gap-3 rounded-2xl border border-neutral-100 p-3">
               <Skeleton className="h-16 w-16" />
@@ -100,7 +105,7 @@ export function AssistantPage() {
       ) : (
         <form onSubmit={submit} className="flex flex-1 flex-col p-4" noValidate>
           <h2 className="text-xl font-semibold tracking-tight">{mode === 'add' ? 'What else needs attention?' : 'What can we help you with today?'}</h2>
-          <p className="mt-1 text-sm text-neutral-600">Describe it in your own words — several problems at once is fine.</p>
+          <p className="mt-1 text-sm text-neutral-600">List everything in one go — several jobs, quantities, in your own words. We’ll plan each one as its own visit.</p>
           <label htmlFor="issue" className="sr-only">Describe what needs attention at home</label>
           <textarea id="issue" rows={5} maxLength={MAX_LEN} value={text} autoFocus
             onChange={(e) => { setText(e.target.value); setError(null); }}

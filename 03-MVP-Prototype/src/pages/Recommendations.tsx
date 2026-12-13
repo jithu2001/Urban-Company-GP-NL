@@ -1,26 +1,31 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Bot, Clock, Pencil, Plus, Trash2, Ban, ListChecks } from 'lucide-react';
+import { AlertTriangle, Bot, CheckCircle2, Clock, Pencil, Plus, Trash2, Ban, ListChecks, Undo2, CircleSlash } from 'lucide-react';
 import { useStore } from '../state/store';
-import { getService, servicesIn } from '../data/catalogue';
+import { categories, getService, linePrice, servicesIn } from '../data/catalogue';
+import { ScopeLists, QuantityStepper } from '../components/checklist';
 import { previousProsFor } from '../lib/availability';
 import { reasonFor } from '../lib/matcher';
 import { track } from '../lib/analytics';
 import { formatDuration, formatPrice } from '../lib/date';
 import { ServiceThumb } from '../components/booking';
 import { Badge, Button, EmptyState, Modal, Notice, PageHeader, StickyFooter, cx } from '../components/ui';
-import type { AssistantSession } from '../types';
+import type { AssistantSession, CartItem, Recommendation } from '../types';
 
 export function RecommendationsPage() {
   const { state, setAssistant, startCart } = useStore();
   const nav = useNavigate();
   const [editing, setEditing] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const session = state.assistant;
   if (!session) return <Navigate to="/assistant" replace />;
   if (session.result.clarifications.length) return <Navigate to="/assistant/clarify" replace />;
   const { result } = session;
   const selectedIds = result.recommendations.filter((r) => session.selected[r.serviceId]).map((r) => r.serviceId);
-  const total = selectedIds.reduce((n, id) => n + getService(id).priceFrom, 0);
+  const qtyOf = (id: string) => result.recommendations.find((r) => r.serviceId === id)?.quantity ?? 1;
+  const total = selectedIds.reduce((n, id) => n + linePrice(id, qtyOf(id)), 0);
+  const removed = session.removed ?? [];
+  const requirementCount = result.recommendations.reduce((n, r) => n + r.issues.length, 0) + removed.reduce((n, r) => n + r.issues.length, 0) + result.unsupported.length;
 
   const save = (patch: Partial<AssistantSession>) => setAssistant({ ...session, ...patch });
 
@@ -28,7 +33,35 @@ export function RecommendationsPage() {
     track('recommendation_removed', { flowId: session.flowId, props: { serviceId } });
     const { [serviceId]: _, ...selected } = session.selected;
     void _;
-    save({ selected, result: { ...result, recommendations: result.recommendations.filter((r) => r.serviceId !== serviceId) } });
+    const gone = result.recommendations.find((r) => r.serviceId === serviceId);
+    save({
+      selected,
+      result: { ...result, recommendations: result.recommendations.filter((r) => r.serviceId !== serviceId) },
+      // Requirements the customer typed stay listed (and restorable); services they added themselves just go.
+      removed: gone && !gone.added ? [...removed, gone] : removed,
+    });
+  };
+
+  const addRec = (rec: Recommendation, via: 'catalogue' | 'exclusion' | 'restore') => {
+    track('recommendation_added', { flowId: session.flowId, props: { serviceId: rec.serviceId, via } });
+    const exists = result.recommendations.some((r) => r.serviceId === rec.serviceId);
+    const recommendations = exists
+      ? result.recommendations.map((r) => (r.serviceId === rec.serviceId ? { ...r, issues: [...new Set([...r.issues, ...rec.issues])] } : r))
+      : [...result.recommendations, rec];
+    save({
+      result: { ...result, recommendations },
+      selected: { ...session.selected, [rec.serviceId]: true },
+      removed: via === 'restore' ? removed.filter((r) => r !== rec) : removed,
+    });
+  };
+  const addFromCatalogue = (serviceId: string, issue: string, via: 'catalogue' | 'exclusion') => {
+    setAdding(false);
+    addRec({ serviceId, issues: [issue], reason: getService(serviceId).description, quantity: 1, added: true }, via);
+  };
+
+  const setQuantity = (serviceId: string, quantity: number) => {
+    track('recommendation_quantity_changed', { flowId: session.flowId, props: { serviceId, quantity, where: 'plan' } });
+    save({ result: { ...result, recommendations: result.recommendations.map((r) => (r.serviceId === serviceId ? { ...r, quantity } : r)) } });
   };
 
   const swap = (from: string, to: string) => {
@@ -39,8 +72,10 @@ export function RecommendationsPage() {
     // If the target was already recommended, merge issues into it.
     const merged = recs.reduce<typeof recs>((acc, r) => {
       const ex = acc.find((x) => x.serviceId === r.serviceId);
-      if (ex) ex.issues = [...new Set([...ex.issues, ...r.issues])];
-      else acc.push({ ...r });
+      if (ex) {
+        ex.issues = [...new Set([...ex.issues, ...r.issues])];
+        if (getService(r.serviceId).unit) ex.quantity = Math.min(10, (ex.quantity ?? 1) + (r.quantity ?? 1));
+      } else acc.push({ ...r, quantity: getService(r.serviceId).unit ? r.quantity ?? 1 : 1 });
       return acc;
     }, []);
     const { [from]: wasSelected, ...selected } = session.selected;
@@ -51,11 +86,16 @@ export function RecommendationsPage() {
     if (!selectedIds.length) return;
     for (const id of selectedIds) track('recommendation_accepted', { flowId: session.flowId, props: { serviceId: id, mode: result.mode } });
     track('multi_service_booking_started', { flowId: session.flowId, props: { count: selectedIds.length } });
-    startCart('ai', result.recommendations.filter((r) => session.selected[r.serviceId]).map((r) => ({
-      serviceId: r.serviceId,
-      issue: r.issues.join('; '),
-      details: r.issues.join('; '),
-    })), session.flowId);
+    // Coming back from the summary keeps the professional, slot and checklist already chosen for a service.
+    const before = state.cart?.flowId === session.flowId ? state.cart.items : [];
+    const strip = ({ key: _, ...rest }: CartItem) => { void _; return rest; };
+    const planned = result.recommendations.filter((r) => session.selected[r.serviceId]).map((r) => {
+      const prev = before.find((i) => i.serviceId === r.serviceId);
+      return { ...(prev ? strip(prev) : {}), serviceId: r.serviceId, issue: r.issues.join('; '), details: r.issues.join('; '), quantity: r.quantity ?? 1 };
+    });
+    // Services added from a checklist suggestion are not recommendations; keep them too.
+    const extras = before.filter((i) => !result.recommendations.some((r) => r.serviceId === i.serviceId)).map(strip);
+    startCart('ai', [...planned, ...extras], session.flowId);
     nav('/checkout');
   };
 
@@ -90,6 +130,33 @@ export function RecommendationsPage() {
           </div>
         </div>
 
+        <section aria-label="Your requirements" className="rounded-2xl border border-neutral-200 p-3">
+          <h2 className="text-sm font-semibold">{requirementCount} requirement{requirementCount === 1 ? '' : 's'} found</h2>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {result.recommendations.flatMap((r) => r.issues.map((issue) => (
+              <li key={`${r.serviceId}-${issue}`} className="flex gap-2">
+                {session.selected[r.serviceId]
+                  ? <CheckCircle2 aria-label="Planned" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  : <CircleSlash aria-label="Not selected" className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />}
+                <span className="flex-1">{issue} <span className="text-neutral-500">→ {getService(r.serviceId).name}{session.selected[r.serviceId] ? '' : ' (not selected)'}</span></span>
+              </li>
+            )))}
+            {removed.map((r) => (
+              <li key={`removed-${r.serviceId}`} className="flex gap-2 text-neutral-500">
+                <CircleSlash aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+                <span className="flex-1">{r.issues.join('; ')} → removed {getService(r.serviceId).name}</span>
+                <button type="button" onClick={() => addRec(r, 'restore')} className="inline-flex items-center gap-1 font-semibold text-brand-600"><Undo2 aria-hidden className="h-3.5 w-3.5" />Restore</button>
+              </li>
+            ))}
+            {result.unsupported.map((u, i) => (
+              <li key={`u-${i}`} className="flex gap-2">
+                <Ban aria-label="Not available" className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                <span className="flex-1">{u.text} <span className="block text-neutral-500">{u.reason}</span></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {result.recommendations.length === 0 && (
           <EmptyState icon={ListChecks} title="No matching services" body="Try naming the item and the problem, like “bathroom tap leaking”, or browse categories from Home." />
         )}
@@ -112,12 +179,19 @@ export function RecommendationsPage() {
                     </div>
                     <p className="mt-0.5 text-sm text-neutral-700">For: {r.issues.join('; ')}</p>
                     <p className="mt-1 flex items-center gap-2 text-xs text-neutral-500">
-                      <span className="font-semibold text-ink">From {formatPrice(s.priceFrom)}</span>
+                      <span className="font-semibold text-ink">From {formatPrice(linePrice(s.id, r.quantity))}</span>
+                      {s.unit && (r.quantity ?? 1) > 1 && <span>{formatPrice(s.priceFrom)} × {r.quantity}</span>}
                       <span className="inline-flex items-center gap-0.5"><Clock aria-hidden className="h-3 w-3" />{formatDuration(s.durationMins)}</span>
                     </p>
                   </div>
                 </div>
+                {s.unit && <div className="mt-2"><QuantityStepper serviceId={s.id} value={r.quantity ?? 1} onChange={(n) => setQuantity(s.id, n)} /></div>}
                 <p className="mt-2 text-sm text-neutral-600">{r.reason}</p>
+                <details className="mt-2 rounded-xl bg-neutral-50 px-3 py-2">
+                  <summary className="cursor-pointer text-sm font-semibold">What’s included and not included</summary>
+                  <div className="mt-2"><ScopeLists serviceId={s.id} compact addedIds={result.recommendations.map((x) => x.serviceId)}
+                    onAdd={(id, text) => addFromCatalogue(id, text, 'exclusion')} /></div>
+                </details>
                 {prev && <p className="mt-2 text-xs text-brand-700">{prev.name} (previously booked) offers this service.</p>}
                 <div className="mt-2 flex gap-1 border-t border-neutral-100 pt-2">
                   <Button size="sm" variant="ghost" onClick={() => setEditing(r.serviceId)}><Pencil aria-hidden className="h-3.5 w-3.5" />Change</Button>
@@ -129,24 +203,41 @@ export function RecommendationsPage() {
           })}
         </ul>
 
-        {result.unsupported.length > 0 && (
-          <section aria-label="Not matched" className="rounded-2xl border border-dashed border-neutral-300 p-3">
-            <h2 className="flex items-center gap-2 text-sm font-semibold"><Ban aria-hidden className="h-4 w-4" />We couldn’t help with</h2>
-            <ul className="mt-2 space-y-2 text-sm">
-              {result.unsupported.map((u, i) => <li key={i}><span className="font-medium">{u.text}</span><span className="block text-neutral-500">{u.reason}</span></li>)}
-            </ul>
-          </section>
-        )}
+        <Button variant="secondary" onClick={() => setAdding(true)}><Plus aria-hidden className="h-4 w-4" />Add a service from the catalogue</Button>
       </div>
       <StickyFooter>
         <div className="mb-2 flex justify-between text-sm">
-          <span className="text-neutral-600">{selectedIds.length} selected · estimated</span>
+          <span className="text-neutral-600">{selectedIds.length} service{selectedIds.length === 1 ? '' : 's'} · each a separate visit · estimated</span>
           <span className="font-semibold">from {formatPrice(total)}</span>
         </div>
         <Button size="lg" disabled={!selectedIds.length} onClick={proceed}>
           {selectedIds.length ? `Continue with ${selectedIds.length} service${selectedIds.length > 1 ? 's' : ''}` : 'Select at least one service'}
         </Button>
       </StickyFooter>
+
+      <Modal open={adding} title="Add a service" onClose={() => setAdding(false)}>
+        <div className="max-h-[60vh] space-y-4 overflow-y-auto">
+          {categories.map((c) => (
+            <section key={c.id} aria-label={c.name}>
+              <h3 className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">{c.name}</h3>
+              <ul className="space-y-1">
+                {servicesIn(c.id).map((sv) => {
+                  const there = result.recommendations.some((r) => r.serviceId === sv.id);
+                  return (
+                    <li key={sv.id}>
+                      <button type="button" disabled={there} onClick={() => addFromCatalogue(sv.id, 'Added by you', 'catalogue')}
+                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-neutral-200 p-2.5 text-left text-sm disabled:opacity-50">
+                        <span className="font-medium">{sv.name}</span>
+                        <span className="text-xs text-neutral-500">{there ? 'In your plan' : `From ${formatPrice(sv.priceFrom)}`}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </Modal>
 
       <Modal open={!!editService} title="Change service" onClose={() => setEditing(null)}>
         {editService && (

@@ -12,6 +12,14 @@ export interface Category {
   id: CategoryId;
   name: string;
   image?: string;
+  /** Preference chips offered on the service checklist. */
+  preferences: string[];
+}
+
+export interface Exclusion {
+  text: string;
+  /** The catalogue service that does cover this, suggested instead of silently including it. */
+  serviceId?: string;
 }
 
 export interface Service {
@@ -28,6 +36,19 @@ export interface Service {
   image?: string;
   /** Inspection services: final repair cost is quoted on site before any work starts. */
   inspection?: boolean;
+  /** Set when the price is per unit (per AC, per tap...): only then can quantity be above 1. */
+  unit?: string;
+  excludes: Exclusion[];
+  /** Other services this one already covers (full-home clean covers the kitchen), so they are never suggested as extras. */
+  covers?: string[];
+}
+
+/** What the customer wants from a visit; saved per service and prefilled next time. */
+export interface ServiceChecklist {
+  /** Tasks from the service's includes that the customer marked as important. */
+  priorities: string[];
+  preferences: string[];
+  instructions: string;
 }
 
 export interface Professional {
@@ -64,6 +85,8 @@ export interface Booking {
   source: BookingSource;
   kind: BookingKind;
   flowId?: string;
+  quantity?: number;
+  checklist?: ServiceChecklist;
   rating?: number;
   cancelledAt?: string;
   completedAt?: string;
@@ -94,6 +117,14 @@ export interface CartItem {
   time?: string;
   details: string;
   issue?: string;
+  quantity?: number;
+  checklist?: ServiceChecklist;
+  /** The checklist was copied from saved preferences and has not been reviewed in this booking yet. */
+  checklistPrefilled?: boolean;
+  /** Save this checklist as the default for the service when the booking is confirmed (default true). */
+  rememberChecklist?: boolean;
+  /** Out-of-scope suggestions the customer chose to keep as a note (service IDs); not warned about again. */
+  scopeDismissed?: string[];
 }
 
 export interface Cart {
@@ -109,6 +140,10 @@ export interface Recommendation {
   serviceId: string;
   issues: string[];
   reason: string;
+  /** Units for per-unit services (2 ACs); always 1 otherwise. */
+  quantity?: number;
+  /** Added by the customer from the catalogue rather than recommended. */
+  added?: boolean;
 }
 
 export interface ClarificationOption {
@@ -152,6 +187,8 @@ export interface AssistantSession {
   answered: Record<string, string>;
   /** serviceId -> selected */
   selected: Record<string, boolean>;
+  /** Recommendations the customer removed, kept so every requirement stays accounted for (and can be restored). */
+  removed?: Recommendation[];
 }
 
 export interface AppState {
@@ -162,4 +199,6 @@ export interface AppState {
   notifyRequests: NotifyRequest[];
   cart: Cart | null;
   assistant: AssistantSession | null;
+  /** serviceId -> last confirmed checklist, prefilled into the next booking of that service. */
+  checklistPrefs: Record<string, ServiceChecklist>;
 }

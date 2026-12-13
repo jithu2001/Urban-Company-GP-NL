@@ -4,7 +4,7 @@
  * keyword rules that point at catalogue IDs, and merges duplicates.
  */
 import type { AssistantResult, Clarification, Recommendation, SafetyNotice, Unsupported } from '../types';
-import { getService, isServiceId } from '../data/catalogue';
+import { clampQuantity, getService, isServiceId } from '../data/catalogue';
 
 // ---- normalisation ----
 
@@ -12,6 +12,7 @@ const PHRASES: [RegExp, string][] = [
   [/\ba\s*[/.]\s*c\b/g, 'ac'],
   [/\bair[\s-]?condition(er|ers|ing)?\b/g, 'ac'],
   [/\baircon\b/g, 'ac'],
+  [/\bacs\b/g, 'ac'],
   [/\bwashing[\s-]?machine\b|\bwasher\b/g, 'washingmachine'],
   [/\b(fridge|frige|freezer)\b/g, 'refrigerator'],
   [/\b(ro|water purifier|purifier|water filter)\b/g, 'purifier'],
@@ -62,9 +63,9 @@ export function normalize(text: string): string {
   return s.split(/\s+/).filter(Boolean).map(fixTypo).join(' ');
 }
 
-/** Short keywords match whole words; longer ones match word prefixes (leak → leaking, leaks). */
+/** Short keywords match whole words (plural allowed: fans, taps); longer ones match word prefixes (leak → leaking, leaks). */
 function has(text: string, ...words: string[]): boolean {
-  return words.some((w) => new RegExp(w.length <= 3 ? `\\b${w}\\b` : `\\b${w}`).test(text));
+  return words.some((w) => new RegExp(w.length <= 3 ? `\\b${w}s?\\b` : `\\b${w}`).test(text));
 }
 
 // ---- safety ----
@@ -228,10 +229,49 @@ function matchClause(t: string, issue: string): Hit[] {
   const known = unsupported.find(([ws]) => has(t, ...ws));
   if (known) return [{ kind: 'unsupported', reason: known[1] }];
 
-  const STOP = new Set(['my', 'the', 'a', 'an', 'is', 'are', 'and', 'also', 'please', 'need', 'needs', 'want', 'help', 'with', 'in', 'of', 'to', 'it', 'i', 'we', 'our', 'hi', 'hello', 'thanks', 'thank', 'you', 'some', 'get', 'done', 'can', 'someone', 'come', 'home', 'house', 'at', 'for', 'this', 'that', 'there', 'be', 'have', 'has', 'very', 'really', 'urgent', 'urgently', 'today', 'tomorrow', 'asap', 'so', 'too']);
+  const STOP = new Set(['my', 'the', 'a', 'an', 'is', 'are', 'and', 'also', 'please', 'need', 'needs', 'want', 'help', 'with', 'in', 'of', 'to', 'it', 'i', 'we', 'our', 'hi', 'hello', 'thanks', 'thank', 'you', 'some', 'get', 'done', 'can', 'someone', 'come', 'home', 'house', 'at', 'for', 'this', 'that', 'there', 'be', 'have', 'has', 'very', 'really', 'urgent', 'urgently', 'today', 'tomorrow', 'asap', 'so', 'too', 'morning', 'evening', 'afternoon', 'night', 'weekend', 'soon', 'now', 'properly', 'again', 'quickly', 'ok', 'okay', 'pls', 'plz', 'kindly', 'all', 'done', 'by', 'on', 'or', 'just', 'thing', 'things', 'stuff', 'etc', 'bit', 'lot', 'little', 'much']);
   const meaningful = t.split(' ').filter((w) => !STOP.has(w));
-  if (meaningful.length >= 2) return [{ kind: 'unsupported', reason: 'We could not match this to a service. Try naming the item and the problem, e.g. “bathroom tap leaking”.' }];
+  // Anything left unmatched is still reported, so no requirement disappears silently.
+  if (meaningful.length >= 1) return [{ kind: 'unsupported', reason: 'We could not match this to a service. Try naming the item and the problem, e.g. “bathroom tap leaking”.' }];
   return [];
+}
+
+/** Does the text ask for work (fix, clean, unblock...) rather than just mention an object ("focus on the shower")? */
+export function asksForWork(text: string): boolean {
+  return has(normalize(text), ...PROBLEM, ...CLEAN, 'fix', 'repair', 'replac', 'install', 'block', 'service', 'treat', 'spray', 'assembl', 'mount', 'paint', 'polish', 'cut', 'trim', 'wax', 'cockroach', 'roach', 'termite', 'bedbug', 'pest', 'insect', 'spider');
+}
+
+// ---- quantities ----
+
+const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, both: 2, pair: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const TIME_WORDS = ['day', 'days', 'week', 'weeks', 'hour', 'hours', 'month', 'months', 'year', 'years', 'time', 'times', 'bhk', 'seater', 'seats'];
+const FURNITURE = ['chair', 'table', 'drawer', 'cupboard', 'wardrobe', 'cabinet', 'shel', 'bed', 'cot', 'item', 'piece'];
+const PEOPLE = ['person', 'people', 'men', 'boy', 'son', 'kid', 'guy'];
+/** Nouns that count units of each per-unit service ("2 ACs", "both bathrooms"). */
+const UNIT_NOUNS: Record<string, string[]> = {
+  'ac-service': ['ac'], 'water-purifier-service': ['purifier'], 'bathroom-deep-clean': ['bathroom', 'washroom', 'toilet'],
+  'kitchen-deep-clean': ['kitchen'], 'carpet-cleaning': ['carpet', 'rug'], 'tap-leak-repair': ['tap', 'faucet', 'mixer'],
+  'drain-blockage': ['drain'], 'toilet-repair': ['toilet', 'flush', 'commode'], 'switch-socket-repair': ['switch', 'socket', 'plug'],
+  'fan-repair': ['fan'], 'light-fitting': ['light', 'fitting', 'tubelight', 'bulb', 'lamp'], 'furniture-repair': FURNITURE,
+  'door-lock-repair': ['door', 'lock'], 'furniture-assembly': FURNITURE, 'men-haircut': PEOPLE, 'men-grooming': PEOPLE,
+};
+
+const isNoun = (token: string, noun: string) => (noun.length <= 2 ? token === noun : token.startsWith(noun) && token.length <= noun.length + 3);
+
+/** A count written right before the unit noun (one adjective allowed). Durations like "3 days" never count. */
+export function quantityIn(normalized: string, serviceId: string): number {
+  const nouns = UNIT_NOUNS[serviceId];
+  if (!nouns) return 1;
+  const tokens = normalized.split(' ');
+  for (let i = 0; i < tokens.length; i++) {
+    const n = /^\d{1,2}$/.test(tokens[i]!) ? Number(tokens[i]) : NUMBER_WORDS[tokens[i]!];
+    if (!n) continue;
+    for (const next of tokens.slice(i + 1, i + 3)) {
+      if (TIME_WORDS.includes(next)) break;
+      if (nouns.some((noun) => isNoun(next, noun))) return clampQuantity(serviceId, n);
+    }
+  }
+  return 1;
 }
 
 // ---- assembling a result ----
@@ -256,8 +296,15 @@ export function mergeRecommendations(recs: Recommendation[]): Recommendation[] {
   for (const r of recs) {
     if (!isServiceId(r.serviceId)) continue;
     const prev = out.get(r.serviceId);
-    if (!prev) out.set(r.serviceId, { ...r, issues: [...new Set(r.issues)] });
-    else prev.issues = [...new Set([...prev.issues, ...r.issues])];
+    if (!prev) {
+      out.set(r.serviceId, { ...r, issues: [...new Set(r.issues)], quantity: clampQuantity(r.serviceId, r.quantity ?? 1) });
+      continue;
+    }
+    // Distinct issues for a per-unit service are separate units (kitchen tap + bathroom tap = 2 taps).
+    const fresh = r.issues.filter((i) => !prev.issues.includes(i));
+    if (fresh.length) prev.quantity = clampQuantity(r.serviceId, (prev.quantity ?? 1) + (r.quantity ?? 1));
+    prev.issues = [...prev.issues, ...fresh];
+    prev.added = prev.added && r.added;
   }
   return [...out.values()];
 }
@@ -274,14 +321,15 @@ export function matchText(text: string): AssistantResult {
     // "Kitchen and bathroom need cleaning": a bare object borrows the action from the next clause.
     const next = parts[i + 1];
     if (next && t.split(' ').length <= 2 && (hits.length === 0 || hits.every((h) => h.kind === 'unsupported'))) {
-      t = `${t} ${normalize(next)}`;
-      hits = matchClause(t, tidy(part)).filter((h) => h.kind === 'rec');
+      const joined = `${t} ${normalize(next)}`;
       // keep only the hits that concern this clause's object, not the borrowed one
       const own = matchClause(normalize(next), tidy(next)).map((h) => (h.kind === 'rec' ? h.serviceId : ''));
-      hits = hits.filter((h) => h.kind === 'rec' && !own.includes(h.serviceId));
+      const borrowed = matchClause(joined, tidy(part)).filter((h) => h.kind === 'rec' && !own.includes(h.serviceId));
+      // Borrowing found nothing: keep the original (unsupported) result so the requirement is still reported.
+      if (borrowed.length) [t, hits] = [joined, borrowed];
     }
     for (const h of hits) {
-      if (h.kind === 'rec') recs.push({ serviceId: h.serviceId, issues: [h.issue], reason: reasonFor(h.serviceId, h.issue) });
+      if (h.kind === 'rec') recs.push({ serviceId: h.serviceId, issues: [h.issue], reason: reasonFor(h.serviceId, h.issue), quantity: quantityIn(t, h.serviceId) });
       else if (h.kind === 'clarify') clarifications.push({ ...h.clarification, id: `clarify-${clarifications.length + 1}` });
       else unsupported.push({ text: tidy(part), reason: h.reason });
     }
